@@ -1,0 +1,48 @@
+/* Bright, high-contrast theme: legible on a projector. */
+:root {
+  --bg: #ffffff; --panel: #f3f6fa; --ink: #0b1320; --muted: #3d4a5c; --line: #8795a8;
+  --accent: #0057d9; --accent-ink: #ffffff; --ok: #0a8f3c; --warn: #b45309;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 16px; color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+.app { display: grid; grid-template-columns: 280px 1fr 300px; grid-template-rows: 56px 1fr; height: 100vh; }
+header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 2px solid var(--ink); background: var(--panel); }
+header h1 { margin: 0 12px 0 0; font-size: 22px; }
+.spacer { flex: 1; }
+.badge { padding: 4px 10px; border: 1.5px solid var(--line); border-radius: 999px; font-size: 14px; background: #fff; }
+aside { padding: 12px; overflow: auto; background: var(--panel); }
+aside.left { border-right: 2px solid var(--line); }
+aside.right { border-left: 2px solid var(--line); }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; display: flex; justify-content: space-between; }
+h2 small, li small { color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
+main { position: relative; display: flex; flex-direction: column; min-width: 0; background: #dfe5ee; }
+.canvas-wrap { position: relative; flex: 1; min-height: 0; }
+.empty { flex: 1; display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+.status { padding: 8px 12px; background: #fff; border-top: 2px solid var(--line); min-height: 38px; font-variant-numeric: tabular-nums; }
+.busy, .hint { position: absolute; left: 12px; padding: 6px 12px; border-radius: 6px; font-weight: 600; }
+.busy { top: 12px; background: #ffd600; color: #000; }
+.hint { bottom: 12px; background: var(--ink); color: #fff; }
+button, .btn, select, input:not([type=checkbox]) { font: inherit; padding: 7px 12px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+input:not([type=checkbox]), select { width: 100%; margin-bottom: 8px; cursor: text; }
+select { cursor: pointer; }
+button:hover:not(:disabled), .btn:hover { background: #e6efff; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.on, .seg button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary { width: 100%; margin-top: 16px; background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 700; }
+.btn { text-decoration: none; display: inline-block; font-size: 14px; }
+.upload { display: block; text-align: center; margin: 12px 0; font-weight: 700; }
+.seg { display: flex; } .seg button { border-radius: 0; } .seg button:first-child { border-radius: 6px 0 0 6px; } .seg button:last-child { border-radius: 0 6px 6px 0; margin-left: -2px; }
+.chk { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+ul { list-style: none; padding: 0; margin: 0; }
+li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 2px solid transparent; border-radius: 6px; cursor: pointer; }
+li:hover { background: #e6efff; } li.cur { border-color: var(--accent); background: #fff; font-weight: 600; }
+.images .fn { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .images .n { color: var(--muted); }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); } .dot.done { background: var(--ok); border-color: var(--ok); }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid #000; display: inline-block; }
+.anns li { gap: 6px; } .x { margin-left: auto; padding: 0 8px; border-width: 1.5px; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+kbd { font: 12px ui-monospace, Menlo, monospace; padding: 1px 6px; border: 1.5px solid var(--muted); border-radius: 4px; background: #fff; color: var(--ink); }
+button.on kbd { color: var(--ink); }
+.help { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }

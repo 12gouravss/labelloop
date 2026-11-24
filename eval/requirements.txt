@@ -1,0 +1,7 @@
+# For running the evaluation scripts next to the model service (same conda env):
+#   pip install -r eval/requirements.txt
+scipy>=1.11
+numpy>=1.26
+pillow>=10.3
+opencv-python-headless>=4.9
+pycocotools>=2.0.8  # official COCO mask rasterization for the ground truth

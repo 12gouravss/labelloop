@@ -1,0 +1,6 @@
+-r backend/requirements.txt
+-r model_service/requirements-base.txt
+pytest>=8
+ruff>=0.5
+scipy>=1.11
+pycocotools>=2.0.8

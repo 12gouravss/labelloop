@@ -1,0 +1,60 @@
+# One command:  docker compose up --build        (UI on http://localhost:8080)
+# Fast first run without model weights:  MODEL_BACKEND=grabcut WITH_SAM2=0 docker compose up --build
+name: labelloop
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: labelloop
+      POSTGRES_PASSWORD: labelloop
+      POSTGRES_DB: labelloop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U labelloop"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://labelloop:labelloop@db:5432/labelloop
+      DATA_DIR: /data
+      MODEL_SERVICE_URL: ${MODEL_SERVICE_URL:-http://model:8001}
+    volumes:
+      - ./data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  model:
+    build:
+      context: .
+      dockerfile: model_service/Dockerfile
+      args:
+        WITH_SAM2: ${WITH_SAM2:-1}
+    environment:
+      DATA_DIR: /data
+      MODEL_BACKEND: ${MODEL_BACKEND:-sam2}
+      SAM2_MODEL_ID: ${SAM2_MODEL_ID:-facebook/sam2.1-hiera-tiny}
+    volumes:
+      - ./data:/data:ro
+      - hfcache:/hf-cache   # model weights are downloaded once, on first start
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  hfcache:

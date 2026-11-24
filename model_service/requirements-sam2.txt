@@ -1,0 +1,4 @@
+# Only needed for MODEL_BACKEND=sam2. transformers >= 4.56 ships Sam2Model (tested API shape: 5.x).
+torch>=2.4
+transformers>=4.56
+torchvision>=0.19  # transformers' Sam2ImageProcessor imports it
