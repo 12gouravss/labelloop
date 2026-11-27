@@ -47,3 +47,17 @@ kbd { font: 12px ui-monospace, Menlo, monospace; padding: 1px 6px; border: 1.5px
 button.on kbd { color: var(--ink); }
 .help { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
 details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+
+/* label editor */
+.labels .classes li { flex-wrap: wrap; gap: 6px; }
+.labels .swatch { width: 22px; height: 22px; padding: 0; border: 2px solid #000; border-radius: 4px; cursor: pointer; background: none; }
+.labels .name { font-weight: 600; }
+.labels .count { color: #333; min-width: 1.5em; }
+.labels .ops { margin-left: auto; display: inline-flex; gap: 2px; }
+.labels .ops button { padding: 0 6px; border-width: 1.5px; min-width: 26px; }
+.labels .rename { width: 9em; font-size: 14px; }
+.labels .confirm { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; border: 2px solid #b00020; border-radius: 6px; background: #fff4f4; font-size: 13px; }
+.labels .confirm .danger { border-color: #b00020; color: #b00020; }
+.addlabel { display: flex; gap: 6px; margin: 6px 0 12px; }
+.addlabel input { flex: 1; min-width: 0; }
+.conv { margin-left: 4px; font-weight: 700; color: #0047ab; }

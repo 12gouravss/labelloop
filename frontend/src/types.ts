@@ -1,7 +1,14 @@
 export interface Project {
   id: number
   name: string
-  classes: string[]
+  classes: string[] // user-defined labels, in hotkey order
+  class_colors?: Record<string, string>
+}
+
+export interface LabelStat {
+  name: string
+  color: string | null
+  count: number
 }
 
 export interface ImageRec {
@@ -12,6 +19,8 @@ export interface ImageRec {
   height: number
   status: 'todo' | 'done'
   n_annotations: number
+  source_info?: string | null // how the upload was read/converted (e.g. "TIFF uint16, 1 band(s)")
+  has_original?: boolean // true when the display copy was converted and the original file is kept
 }
 
 export interface Annotation {

@@ -6,7 +6,9 @@ import { track } from './telemetry'
 import type { Annotation, AnnotationIn, ClickPt, ImageRec, Mode, SegmentResult, Tool } from './types'
 
 export const PALETTE = ['#d62728', '#1f77b4', '#2ca02c', '#ff7f0e', '#9467bd', '#8c564b', '#e377c2', '#17becf', '#bcbd22', '#000000']
-export const colorOf = (classes: string[], name: string) => PALETTE[Math.max(0, classes.indexOf(name)) % PALETTE.length]
+// a label's colour: the user's choice if set, otherwise a high-contrast palette colour by label position
+export const colorOf = (classes: string[], name: string, colors?: Record<string, string>) =>
+  colors?.[name] ?? PALETTE[Math.max(0, classes.indexOf(name)) % PALETTE.length]
 
 interface Props {
   image: ImageRec
@@ -25,6 +27,7 @@ interface Props {
   onClassIndex: (i: number) => void
   onInfo: (msg: string) => void
   onPendingChange?: (pending: boolean) => void
+  classColors?: Record<string, string>
 }
 
 const flat = (poly: number[][]) => poly.flat()
@@ -337,7 +340,7 @@ export default function Canvas(p: Props) {
   // --- rendering ----------------------------------------------------------------------------------------------
   const lw = 2 / k // constant on-screen stroke width regardless of zoom
   const r = 5 / k
-  const color = colorOf(p.classes, p.activeClass)
+  const color = colorOf(p.classes, p.activeClass, p.classColors)
 
   return (
     <div ref={wrap} className="canvas-wrap" onContextMenu={(e) => e.preventDefault()}>
@@ -357,7 +360,7 @@ export default function Canvas(p: Props) {
         <Layer>
           {img && <KImage image={img} width={p.image.width} height={p.image.height} />}
           {p.annotations.map((a) => {
-            const c = colorOf(p.classes, a.class_name)
+            const c = colorOf(p.classes, a.class_name, p.classColors)
             const sel = a.id === p.selectedId
             return [a.polygon, ...(a.extra_polygons ?? [])].map((poly, k) => (
               <Line

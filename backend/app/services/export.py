@@ -44,8 +44,12 @@ def _annotated_images(images: list[Image], only_done: bool) -> list[Image]:
 
 
 def _write_images(zf: zipfile.ZipFile, images: list[Image]) -> None:
+    """images/ holds what was annotated (8-bit, readable by every training tool); originals/ holds the untouched
+    uploads that had to be converted for display (16-bit TIFF, DICOM...). Both have identical width/height."""
     for im in images:
         zf.write(DATA_DIR / im.stored_path, f"images/{im.filename}")
+        if im.original_path:
+            zf.write(DATA_DIR / im.original_path, f"originals/{Path(im.original_path).name}")
 
 
 def build_coco(project: Project, images: list[Image], only_done: bool = False) -> dict:
@@ -54,7 +58,10 @@ def build_coco(project: Project, images: list[Image], only_done: bool = False) -
     coco_images, coco_anns = [], []
     ann_id = 1
     for im in images:
-        coco_images.append({"id": im.id, "file_name": im.filename, "width": im.width, "height": im.height})
+        entry = {"id": im.id, "file_name": im.filename, "width": im.width, "height": im.height}
+        if im.original_path:
+            entry["original_file_name"] = f"originals/{Path(im.original_path).name}"
+        coco_images.append(entry)
         for a in im.annotations:
             if a.class_name not in classes:
                 continue

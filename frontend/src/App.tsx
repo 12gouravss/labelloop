@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from './api'
 import Canvas, { colorOf } from './Canvas'
+import LabelEditor from './LabelEditor'
 import { flush, track } from './telemetry'
 import type { Annotation, AnnotationIn, ImageRec, Mode, Project, Tool } from './types'
 
@@ -58,7 +59,7 @@ export default function App() {
 
   const createProject = async () => {
     const classes = newClasses.split(',').map((c) => c.trim()).filter(Boolean)
-    if (!newName.trim() || classes.length === 0) return setInfo('Give the project a name and at least one class (comma separated)')
+    if (!newName.trim()) return setInfo('Give the project a name (labels can be added now or later)')
     try {
       const p = await api.createProject(newName.trim(), classes)
       setProjects((v) => [...v, p])
@@ -185,21 +186,22 @@ export default function App() {
         <details>
           <summary>New project</summary>
           <input placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} />
-          <input placeholder="Classes: person, car, dog" value={newClasses} onChange={(e) => setNewClasses(e.target.value)} />
+          <input placeholder="Labels, comma separated (optional)" value={newClasses} onChange={(e) => setNewClasses(e.target.value)} />
           <button onClick={createProject}>Create</button>
         </details>
         {project && (
           <>
             <label className="btn upload">
               + Upload images
-              <input type="file" accept="image/*" multiple hidden onChange={(e) => { void upload(e.target.files); e.target.value = '' }} />
+              <input type="file" accept="image/*,.tif,.tiff,.dcm,.dicom" multiple hidden onChange={(e) => { void upload(e.target.files); e.target.value = '' }} />
             </label>
             <h2>Images <small>{done}/{images.length} done</small></h2>
             <ul className="images">
               {images.map((i) => (
-                <li key={i.id} className={i.id === imageId ? 'cur' : ''} onClick={() => setImageId(i.id)}>
+                <li key={i.id} className={i.id === imageId ? 'cur' : ''} onClick={() => setImageId(i.id)} title={i.source_info ?? undefined}>
                   <span className={`dot ${i.status}`} />
                   <span className="fn">{i.filename}</span>
+                  {i.has_original && <span className="conv" title={`Converted for display: ${i.source_info}. The original is kept and exported.`}>⇄</span>}
                   <span className="n">{i.n_annotations}</span>
                 </li>
               ))}
@@ -228,6 +230,7 @@ export default function App() {
             onClassIndex={(i) => project.classes[i] && void setClassOfSelected(project.classes[i])}
             onInfo={setInfo}
             onPendingChange={setPending}
+            classColors={project.class_colors}
           />
         ) : (
           <div className="empty">{project ? 'Upload images to start' : 'Create or select a project'}</div>
@@ -249,19 +252,30 @@ export default function App() {
             </button>
           ))}
         </div>
-        <h2>Classes</h2>
-        <ul className="classes">
-          {(project?.classes ?? []).map((c, i) => (
-            <li key={c} className={c === activeClass ? 'cur' : ''} onClick={() => void setClassOfSelected(c)}>
-              <span className="sw" style={{ background: colorOf(project?.classes ?? [], c) }} /> {c} <kbd>{i + 1}</kbd>
-            </li>
-          ))}
-        </ul>
+        <h2>Labels</h2>
+        {project && (
+          <LabelEditor
+            project={project}
+            activeClass={activeClass}
+            version={annotations.length + images.reduce((s, i) => s + i.n_annotations, 0)}
+            onPick={(c) => void setClassOfSelected(c)}
+            onProjectChange={(p) => {
+              setProject(p)
+              setProjects((v) => v.map((x) => (x.id === p.id ? p : x)))
+              if (!p.classes.includes(activeClass)) setActiveClass(p.classes[0] ?? '')
+            }}
+            onAnnotationsChanged={() => {
+              if (imageId != null) api.annotations(imageId).then(setAnnotations).catch(fail)
+              void refreshCounts()
+            }}
+            onError={fail}
+          />
+        )}
         <h2>Annotations <small>{annotations.length}</small></h2>
         <ul className="anns">
           {annotations.map((a) => (
             <li key={a.id} className={a.id === selectedId ? 'cur' : ''} onClick={() => { setTool('select'); setSelectedId(a.id) }}>
-              <span className="sw" style={{ background: colorOf(project?.classes ?? [], a.class_name) }} />
+              <span className="sw" style={{ background: colorOf(project?.classes ?? [], a.class_name, project?.class_colors) }} />
               {a.class_name} <small>{a.source}</small>
               <button className="x" title="Delete (Del)" onClick={(e) => { e.stopPropagation(); void onDelete(a.id) }}>×</button>
             </li>

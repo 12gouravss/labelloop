@@ -15,7 +15,8 @@ class Project(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
-    classes: Mapped[list] = mapped_column(JSON, default=list)
+    classes: Mapped[list] = mapped_column(JSON, default=list)  # user-defined label names, in hotkey order
+    class_colors: Mapped[dict] = mapped_column(JSON, default=dict)  # label name -> "#rrggbb" (optional)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     images: Mapped[list["Image"]] = relationship(back_populates="project", cascade="all, delete-orphan")
@@ -27,7 +28,10 @@ class Image(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
     filename: Mapped[str] = mapped_column(String(300))
-    stored_path: Mapped[str] = mapped_column(String(500))  # relative to DATA_DIR
+    stored_path: Mapped[str] = mapped_column(String(500))  # display copy, relative to DATA_DIR
+    # untouched upload when the display copy had to be converted (TIFF, 16-bit, DICOM...), relative to DATA_DIR
+    original_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    source_info: Mapped[str | None] = mapped_column(String(300), nullable=True)  # e.g. "DICOM CT MONOCHROME2"
     width: Mapped[int] = mapped_column(Integer)
     height: Mapped[int] = mapped_column(Integer)
     status: Mapped[str] = mapped_column(String(20), default="todo")  # todo | done

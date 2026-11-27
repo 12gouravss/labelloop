@@ -8,15 +8,27 @@ from .config import CORS_ORIGINS
 from .db import Base, engine
 from .routers import ai, annotations, events, export, images, projects
 
+# columns added after the first release: (table, column, SQL type, value for existing rows)
+NEW_COLUMNS = [
+    ("annotations", "extra_polygons", "JSON", "'[]'"),
+    ("images", "original_path", "VARCHAR(500)", None),
+    ("images", "source_info", "VARCHAR(300)", None),
+    ("projects", "class_colors", "JSON", "'{}'"),
+]
+
 
 def _add_missing_columns() -> None:
+    """Minimal forward migration so existing databases keep working (Alembic is on the roadmap)."""
     from sqlalchemy import inspect, text
 
-    cols = {c["name"] for c in inspect(engine).get_columns("annotations")}
-    if "extra_polygons" not in cols:
+    insp = inspect(engine)
+    for table, column, sql_type, fill in NEW_COLUMNS:
+        if column in {c["name"] for c in insp.get_columns(table)}:
+            continue
         with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE annotations ADD COLUMN extra_polygons JSON"))
-            conn.execute(text("UPDATE annotations SET extra_polygons = '[]'"))
+            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}"))
+            if fill is not None:
+                conn.execute(text(f"UPDATE {table} SET {column} = {fill}"))
 
 
 @asynccontextmanager

@@ -1,4 +1,4 @@
-import type { Annotation, AnnotationIn, ClickPt, ImageRec, Project, SegmentResult } from './types'
+import type { Annotation, AnnotationIn, ClickPt, ImageRec, LabelStat, Project, SegmentResult } from './types'
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init)
@@ -25,6 +25,17 @@ export const api = {
   projects: () => req<Project[]>('/projects'),
   createProject: (name: string, classes: string[]) => req<Project>('/projects', json('POST', { name, classes })),
   updateClasses: (id: number, classes: string[]) => req<Project>(`/projects/${id}`, json('PATCH', { classes })),
+  labelStats: (id: number) => req<LabelStat[]>(`/projects/${id}/labels`),
+  addLabel: (id: number, name: string, color?: string) => req<Project>(`/projects/${id}/labels`, json('POST', { name, color })),
+  updateLabel: (id: number, label: string, body: { new_name?: string; color?: string }) =>
+    req<Project>(`/projects/${id}/labels/${encodeURIComponent(label)}`, json('PATCH', body)),
+  deleteLabel: (id: number, label: string, opts: { reassign_to?: string; delete_annotations?: boolean } = {}) => {
+    const q = new URLSearchParams()
+    if (opts.reassign_to) q.set('reassign_to', opts.reassign_to)
+    if (opts.delete_annotations) q.set('delete_annotations', 'true')
+    return req<Project>(`/projects/${id}/labels/${encodeURIComponent(label)}?${q}`, { method: 'DELETE' })
+  },
+  reorderLabels: (id: number, classes: string[]) => req<Project>(`/projects/${id}/labels/order`, json('PUT', { classes })),
   images: (projectId: number) => req<ImageRec[]>(`/projects/${projectId}/images`),
   upload: (projectId: number, files: FileList) => {
     const fd = new FormData()

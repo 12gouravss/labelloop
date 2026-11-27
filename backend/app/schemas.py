@@ -21,7 +21,31 @@ class ProjectOut(BaseModel):
     id: int
     name: str
     classes: list[str]
+    class_colors: dict[str, str] = Field(default_factory=dict)
     created_at: datetime
+
+    @field_validator("class_colors", mode="before")
+    @classmethod
+    def _none_to_dict(cls, v):
+        return v or {}
+
+
+HexColor = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
+LabelName = Annotated[str, Field(min_length=1, max_length=100)]
+
+
+class LabelCreate(BaseModel):
+    name: LabelName
+    color: HexColor | None = None
+
+
+class LabelUpdate(BaseModel):
+    new_name: LabelName | None = None
+    color: HexColor | None = None
+
+
+class LabelOrder(BaseModel):
+    classes: list[str]
 
 
 class ImageOut(BaseModel):
@@ -32,6 +56,8 @@ class ImageOut(BaseModel):
     height: int
     status: str
     n_annotations: int = 0
+    source_info: str | None = None  # how the upload was read / converted, e.g. "TIFF uint16, 1 band(s)"
+    has_original: bool = False  # True when the display copy was converted and the original is kept
 
 
 class ImageStatus(BaseModel):

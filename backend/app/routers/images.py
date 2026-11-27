@@ -1,11 +1,8 @@
-import io
 import re
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from PIL import Image as PILImage
-from PIL import ImageOps, UnidentifiedImageError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -13,11 +10,9 @@ from ..config import DATA_DIR, IMAGES_DIR
 from ..db import get_db
 from ..models import Annotation, Image, Project
 from ..schemas import ImageOut, ImageStatus
+from ..services.ingest import IngestError, ingest
 
 router = APIRouter(tags=["images"])
-
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "BMP", "TIFF"}
-
 
 def _safe_name(name: str) -> str:
     stem = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(name).name).strip("._") or "image"
@@ -42,6 +37,8 @@ def _to_out(im: Image, n_annotations: int) -> ImageOut:
         height=im.height,
         status=im.status,
         n_annotations=n_annotations,
+        source_info=im.source_info,
+        has_original=im.original_path is not None,
     )
 
 
@@ -57,31 +54,30 @@ async def upload_images(project_id: int, files: list[UploadFile], db: Session = 
     for f in files:
         raw = await f.read()
         try:
-            pil = PILImage.open(io.BytesIO(raw))
-            fmt = pil.format
-            pil.load()
-        except (UnidentifiedImageError, OSError) as exc:
-            raise HTTPException(400, f"{f.filename}: not a readable image") from exc
-        if fmt not in ALLOWED_FORMATS:
-            raise HTTPException(400, f"{f.filename}: unsupported format {fmt}")
+            res = ingest(raw, f.filename or "image")
+        except IngestError as exc:
+            raise HTTPException(400, f"{f.filename}: {exc}") from exc
 
-        # Browsers apply EXIF orientation when displaying; model decoders do not. Bake it in so that
-        # pixel coordinates are identical everywhere (otherwise masks would be rotated vs. the display).
-        data = raw
-        if pil.getexif().get(0x0112, 1) != 1:
-            pil = ImageOps.exif_transpose(pil)
-            buf = io.BytesIO()
-            pil.save(buf, format=fmt, quality=95)
-            data = buf.getvalue()
-
-        name = _unique_name(target, _safe_name(f.filename or "image"))
-        (target / name).write_bytes(data)
+        base = _safe_name(f.filename or "image")
+        display_name = Path(base).stem + res.display_ext if res.display_ext else base
+        name = _unique_name(target, display_name)
+        (target / name).write_bytes(res.display)
+        original_rel = None
+        if res.original is not None:  # keep the untouched upload for exports
+            odir = target / "originals"
+            odir.mkdir(exist_ok=True)
+            oname = _unique_name(odir, base)
+            (odir / oname).write_bytes(res.original)
+            original_rel = str(Path("images") / str(project_id) / "originals" / oname)
+        info = res.source_info + (f"; {'; '.join(res.notes)}" if res.notes else "")
         im = Image(
             project_id=project_id,
             filename=name,
             stored_path=str(Path("images") / str(project_id) / name),
-            width=pil.width,
-            height=pil.height,
+            original_path=original_rel,
+            source_info=info[:300],
+            width=res.width,
+            height=res.height,
         )
         db.add(im)
         db.flush()
@@ -130,5 +126,7 @@ def delete_image(image_id: int, db: Session = Depends(get_db)) -> None:
     if not im:
         raise HTTPException(404, "Image not found")
     (DATA_DIR / im.stored_path).unlink(missing_ok=True)
+    if im.original_path:
+        (DATA_DIR / im.original_path).unlink(missing_ok=True)
     db.delete(im)
     db.commit()
