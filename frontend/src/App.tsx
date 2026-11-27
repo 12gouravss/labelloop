@@ -11,10 +11,11 @@ export default function App() {
   const [imageId, setImageId] = useState<number | null>(null)
   const [annotations, setAnnotations] = useState<Annotation[]>([])
   const [activeClass, setActiveClass] = useState('')
-  const [tool, setTool] = useState<Tool>('select')
+  const [tool, setTool] = useState<Tool>('box') // box first: best first mask in our benchmark
   const [mode, setMode] = useState<Mode>('assisted')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [info, setInfo] = useState('')
+  const [pending, setPending] = useState(false) // an AI outline or polygon on screen that is not saved yet
   const [ai, setAi] = useState<string>('checking…')
   const [newName, setNewName] = useState('')
   const [newClasses, setNewClasses] = useState('')
@@ -27,7 +28,10 @@ export default function App() {
     api.projects().then(setProjects).catch(fail)
     api
       .aiHealth()
-      .then((h) => setAi(h.status === 'ok' ? `${h.backend} on ${h.device}` : `unavailable: ${h.error ?? ''}`))
+      .then((h) => {
+        const size = h.model_id?.match(/hiera-([a-z-]+)$/)?.[1] // tiny | small | base-plus | large
+        setAi(h.status === 'ok' ? `${h.backend}${size ? ` ${size}` : ''} on ${h.device}` : `unavailable: ${h.error ?? ''}`)
+      })
       .catch((e: Error) => setAi(`unreachable (${e.message})`))
   }, [])
 
@@ -127,11 +131,15 @@ export default function App() {
     track('mode_switch', ctx(), { to: m })
     setMode(m)
     if (m === 'manual' && tool === 'sam') setTool('polygon')
-    if (m === 'assisted' && tool === 'polygon') setTool('sam')
+    if (m === 'assisted' && tool === 'polygon') setTool('box')
   }
 
   const markDoneAndNext = async () => {
     if (!image) return
+    if (pending) {
+      track('done_blocked_unsaved', ctx())
+      return setInfo('⚠ Unsaved outline on this image: press Enter to keep it or Esc to discard it, then Mark done.')
+    }
     track('image_done', ctx(), { n_annotations: annotations.length })
     await flush()
     try {
@@ -219,6 +227,7 @@ export default function App() {
             onToolChange={setTool}
             onClassIndex={(i) => project.classes[i] && void setClassOfSelected(project.classes[i])}
             onInfo={setInfo}
+            onPendingChange={setPending}
           />
         ) : (
           <div className="empty">{project ? 'Upload images to start' : 'Create or select a project'}</div>
@@ -260,7 +269,9 @@ export default function App() {
         </ul>
         <button className="primary" disabled={!image} onClick={markDoneAndNext}>Mark done &amp; next image</button>
         <p className="help">
-          <b>AI click:</b> left = include, right/Shift = exclude. <kbd>Enter</kbd> accept, <kbd>Backspace</kbd> undo, <kbd>Esc</kbd> discard.
+          <b>AI box (recommended):</b> drag a tight box around one object, then click to add a missed part, right-click/Shift to remove a wrong part. <kbd>Enter</kbd> accept, <kbd>Backspace</kbd> undo click, <kbd>Esc</kbd> discard.
+          <br /><b>AI click:</b> left = include, right/Shift = exclude.
+          <br /><b>View:</b> wheel/pinch = zoom at cursor, <kbd>Space</kbd>+drag or middle-drag = pan, <kbd>0</kbd> = fit, <kbd>+</kbd>/<kbd>−</kbd> zoom.
           <br /><b>Select:</b> click a shape, drag its vertices to correct it, <kbd>Del</kbd> removes it, <kbd>1–9</kbd> changes its class.
         </p>
       </aside>

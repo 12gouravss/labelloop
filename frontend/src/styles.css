@@ -23,6 +23,7 @@ main { position: relative; display: flex; flex-direction: column; min-width: 0; 
 .busy, .hint { position: absolute; left: 12px; padding: 6px 12px; border-radius: 6px; font-weight: 600; }
 .busy { top: 12px; background: #ffd600; color: #000; }
 .hint { bottom: 12px; background: var(--ink); color: #fff; }
+.zoom { position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 6px; background: #fff; border: 2px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
 button, .btn, select, input:not([type=checkbox]) { font: inherit; padding: 7px 12px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
 input:not([type=checkbox]), select { width: 100%; margin-bottom: 8px; cursor: text; }
 select { cursor: pointer; }

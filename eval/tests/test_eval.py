@@ -120,3 +120,27 @@ def test_simulate_box_first_split_and_gallery(tmp_path):
     s = run(args)
     assert s["first_prompt"] == "box" and s["n_instances"] == 1 and s["by_size"]["medium"]["n"] == 1
     assert len(list((tmp_path / "out" / "worst").glob("*.png"))) == 1
+
+
+def test_compare_runs_paired_ci(tmp_path):
+    import csv as _csv
+
+    from eval.compare_runs import compare, load, paired_ci
+
+    def write(d, rows):
+        d.mkdir()
+        with open(d / "per_instance.csv", "w", newline="") as f:
+            w = _csv.DictWriter(f, fieldnames=["ann_id", "size", "noc@85", "iou@1"])
+            w.writeheader()
+            w.writerows(rows)
+
+    a = [{"ann_id": str(i), "size": "small" if i < 10 else "large", "noc@85": 5, "iou@1": 0.6} for i in range(40)]
+    b = [{**r, "noc@85": 3, "iou@1": 0.6} for r in a]  # B always needs 2 fewer clicks, same first IoU
+    write(tmp_path / "a", a)
+    write(tmp_path / "b", b)
+    res = compare(load(str(tmp_path / "a")), load(str(tmp_path / "b")), ["noc@85", "iou@1"], "size")
+    assert res["all"]["noc@85"]["diff"] == -2 and res["all"]["noc@85"]["significant"]
+    assert res["all"]["noc@85"]["better"] == 40 and not res["all"]["iou@1"]["significant"]
+    assert res["small"]["n"] == 10 and res["large"]["n"] == 30
+    lo, hi = paired_ci(np.array([1.0, -1.0] * 50))
+    assert lo < 0 < hi

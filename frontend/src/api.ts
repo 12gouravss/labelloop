@@ -40,7 +40,8 @@ export const api = {
   deleteAnnotation: (id: number) => req<void>(`/annotations/${id}`, { method: 'DELETE' }),
   segment: (imageId: number, points: ClickPt[], box?: number[]) =>
     req<SegmentResult>('/ai/segment', json('POST', { image_id: imageId, points, box: box ?? null })),
-  aiHealth: () => req<{ status: string; backend: string | null; device: string | null; error?: string | null }>('/ai/health'),
+  aiHealth: () =>
+    req<{ status: string; backend: string | null; device: string | null; model_id?: string | null; error?: string | null }>('/ai/health'),
   exportUrl: (projectId: number, format: 'coco' | 'yolo' | 'yolo-seg', onlyDone: boolean) =>
     `/api/projects/${projectId}/export?format=${format}&only_done=${onlyDone}`,
 }

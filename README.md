@@ -24,14 +24,19 @@ make up-light       # = MODEL_BACKEND=grabcut WITH_SAM2=0 docker compose up --bu
 **Apple silicon note:** Docker on macOS cannot use the Mac GPU (MPS), so the containerized SAM 2 runs on CPU. For GPU speed run only the model service natively:
 
 ```bash
-make model-native                    # terminal 1 (uses MPS automatically)
-MODEL_SERVICE_URL=http://host.docker.internal:8001 docker compose up --build   # terminal 2
+make model-native                    # terminal 1 (uses MPS automatically); or: make model-native-accurate
+MODEL_SERVICE_URL=http://host.docker.internal:8001 docker compose up --build db backend frontend   # terminal 2
 ```
+
+`make model-native-accurate` runs SAM 2.1 **large** instead of tiny: on our COCO dev set it needs 0.25 fewer actions
+per object (95% CI 0.03–0.45; gains on medium/large objects, none on small ones) at ~0.5 s instead of ~0.12 s per new
+image on an M-series GPU. The top bar shows which model is running (e.g. `AI: sam2 large on mps`).
 
 ## Usage
 
 1. Create a project (name + classes), upload images.
-2. **AI-assisted mode:** press `S`, left-click the object (include), right-click / `Shift`+click to exclude. `Enter` accepts. Or press `B` and drag a box for a box-prompted mask.
+2. **AI-assisted mode (default tool: AI box `B`):** drag a tight box around one object; then left-click a missed part to add it, right-click / `Shift`+click a wrong part to remove it; `Enter` accepts. Box-first needs significantly fewer actions than click-first in our benchmark (−0.56 per object, 95% CI −0.79 to −0.32; −1.1 on small objects). `S` = click-only mode.
+   **View:** mouse wheel / trackpad pinch zooms at the cursor, `Space`+drag or middle-drag pans, `0` fits the image, `+`/`−` zoom. Zoom in for small objects.
 3. **Correct:** `V` (select) → click a shape → drag vertices, `Del` removes, `1–9` changes the class.
 4. **Manual mode** (polygon `P`, box `B`) is the baseline condition for the effort study.
 5. *Mark done & next*, then export **COCO**, **YOLO** or **YOLO-seg** (zip with the images included).
@@ -69,6 +74,9 @@ This writes `images/`, `instances_subset.json` (hidden gold) and `ATTRIBUTION.cs
 # Model quality: simulated clicks (NoC@85/90, mIoU per click) on any COCO-format ground truth
 PYTHONPATH=. python -m eval.simulate_clicks --coco gt/instances.json --images gt/images --backend sam2 --out results/sam2
 PYTHONPATH=. python -m eval.simulate_clicks --coco gt/instances.json --images gt/images --backend grabcut --out results/grabcut
+
+# Is B better than A? Paired bootstrap 95% CIs over the same instances, broken down by object size
+PYTHONPATH=. python -m eval.compare_runs results/run_a results/run_b
 
 # Effort saved: from the app's own telemetry (manual vs assisted sessions)
 curl localhost:8080/api/projects/1/events > events.json

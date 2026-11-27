@@ -24,6 +24,7 @@ interface Props {
   onToolChange: (t: Tool) => void
   onClassIndex: (i: number) => void
   onInfo: (msg: string) => void
+  onPendingChange?: (pending: boolean) => void
 }
 
 const flat = (poly: number[][]) => poly.flat()
@@ -55,12 +56,45 @@ export default function Canvas(p: Props) {
   const img = useLoadedImage(api.imageUrl(p.image.id))
 
   // --- tool state ---------------------------------------------------------------------------------------------
-  const [clicks, setClicks] = useState<ClickPt[]>([])
+  const [clicks, setClicksState] = useState<ClickPt[]>([])
+  const clicksRef = useRef<ClickPt[]>([])
+  const setClicks = (c: ClickPt[]) => {
+    clicksRef.current = c
+    setClicksState(c)
+  }
   const [preview, setPreview] = useState<SegmentResult | null>(null)
   const [busy, setBusy] = useState(false)
   const [polyPts, setPolyPts] = useState<number[][]>([])
-  const [dragBox, setDragBox] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null)
+  const [dragBox, setDragBoxState] = useState<{ x1: number; y1: number; x2: number; y2: number; neg: boolean } | null>(null)
+  // mirrored in a ref: a fast click can fire mouse-down and mouse-up before React re-renders
+  const dragRef = useRef<typeof dragBox>(null)
+  const setDragBox = (b: typeof dragBox) => {
+    dragRef.current = b
+    setDragBoxState(b)
+  }
+  const activeBoxRef = useRef<number[] | null>(null)
+  // the box that started the current AI object; later clicks refine it (box + clicks + previous mask)
+  const [activeBox, setActiveBoxState] = useState<number[] | null>(null)
+  const setActiveBox = (b: number[] | null) => {
+    activeBoxRef.current = b
+    setActiveBoxState(b)
+  }
   const reqId = useRef(0)
+
+  // --- view (zoom / pan) --------------------------------------------------------------------------------------
+  // null = fit the image to the canvas; otherwise k = screen pixels per image pixel, (x, y) = stage offset
+  const [view, setView] = useState<{ k: number; x: number; y: number } | null>(null)
+  const [spaceHeld, setSpaceHeld] = useState(false)
+  const panRef = useRef<{ cx: number; cy: number; x: number; y: number } | null>(null)
+  const lastZoomEvent = useRef(0)
+
+  // tell the app when there is work on screen that would be lost by moving on
+  const hasPending = preview != null || polyPts.length > 0
+  const { onPendingChange } = p
+  useEffect(() => {
+    onPendingChange?.(hasPending)
+  }, [hasPending, onPendingChange])
+  useEffect(() => () => onPendingChange?.(false), [onPendingChange])
 
   const ctx = useCallback(
     () => ({ mode: p.mode, projectId: p.projectId, imageId: p.image.id }),
@@ -73,11 +107,13 @@ export default function Canvas(p: Props) {
     setPreview(null)
     setPolyPts([])
     setDragBox(null)
+    setActiveBox(null)
     setBusy(false)
   }, [])
 
   useEffect(() => {
     reset()
+    setView(null)
     track('image_open', { mode: p.mode, projectId: p.projectId, imageId: p.image.id })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.image.id])
@@ -92,8 +128,33 @@ export default function Canvas(p: Props) {
     return () => ro.disconnect()
   }, [])
 
-  const scale = Math.min(size.w / p.image.width, size.h / p.image.height)
-  const offset = { x: (size.w - p.image.width * scale) / 2, y: (size.h - p.image.height * scale) / 2 }
+  const fit = Math.min(size.w / p.image.width, size.h / p.image.height)
+  const k = view?.k ?? fit // screen pixels per image pixel
+  const stageX = view?.x ?? (size.w - p.image.width * fit) / 2
+  const stageY = view?.y ?? (size.h - p.image.height * fit) / 2
+
+  const zoomAt = useCallback(
+    (sx: number, sy: number, factor: number) => {
+      const nk = Math.min(fit * 40, Math.max(fit * 0.5, k * factor))
+      const ix = (sx - stageX) / k // the image point under the cursor stays under the cursor
+      const iy = (sy - stageY) / k
+      setView({ k: nk, x: sx - ix * nk, y: sy - iy * nk })
+      const now = Date.now()
+      if (now - lastZoomEvent.current > 1000) {
+        lastZoomEvent.current = now
+        track('zoom', ctx(), { zoom: +(nk / fit).toFixed(2) })
+      }
+    },
+    [fit, k, stageX, stageY, ctx],
+  )
+
+  const onWheel = (e: KonvaEventObject<WheelEvent>) => {
+    e.evt.preventDefault()
+    const pt = e.target.getStage()?.getPointerPosition()
+    if (!pt) return
+    // trackpad pinch arrives as ctrl+wheel with small deltas; mouse wheels give large ones
+    zoomAt(pt.x, pt.y, Math.exp(-e.evt.deltaY * (e.evt.ctrlKey ? 0.01 : 0.0015)))
+  }
 
   // --- AI calls -----------------------------------------------------------------------------------------------
   const runSegment = useCallback(
@@ -143,6 +204,12 @@ export default function Canvas(p: Props) {
   }
 
   const onDown = (e: KonvaEventObject<MouseEvent>) => {
+    if (e.evt.button === 1 || spaceHeld) {
+      // middle button or Space + drag = pan
+      e.evt.preventDefault()
+      panRef.current = { cx: e.evt.clientX, cy: e.evt.clientY, x: stageX, y: stageY }
+      return
+    }
     const pt = pos(e)
     if (!pt) return
     if (p.tool === 'select') {
@@ -157,34 +224,64 @@ export default function Canvas(p: Props) {
       void runSegment(next)
     } else if (p.tool === 'polygon') {
       const first = polyPts[0]
-      if (first && polyPts.length >= 3 && Math.hypot(first[0] - pt.x, first[1] - pt.y) * scale < 10) {
+      if (first && polyPts.length >= 3 && Math.hypot(first[0] - pt.x, first[1] - pt.y) * k < 10) {
         void commit(polyPts, bboxOf(polyPts), 'manual', null)
         return
       }
       setPolyPts([...polyPts, [pt.x, pt.y]])
       track('polygon_vertex', ctx(), { n: polyPts.length + 1 })
     } else if (p.tool === 'box') {
-      setDragBox({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y })
+      const neg = e.evt.button === 2 || e.evt.shiftKey || e.evt.altKey
+      setDragBox({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, neg })
     }
   }
 
   const onMove = (e: KonvaEventObject<MouseEvent>) => {
-    if (!dragBox) return
+    const pan = panRef.current
+    if (pan) {
+      setView({ k, x: pan.x + e.evt.clientX - pan.cx, y: pan.y + e.evt.clientY - pan.cy })
+      return
+    }
+    const db = dragRef.current
+    if (!db) return
     const pt = pos(e)
-    if (pt) setDragBox({ ...dragBox, x2: pt.x, y2: pt.y })
+    if (pt) setDragBox({ ...db, x2: pt.x, y2: pt.y })
   }
 
   const onUp = () => {
-    if (!dragBox) return
-    const x = Math.min(dragBox.x1, dragBox.x2)
-    const y = Math.min(dragBox.y1, dragBox.y2)
-    const w = Math.abs(dragBox.x2 - dragBox.x1)
-    const h = Math.abs(dragBox.y2 - dragBox.y1)
+    if (panRef.current) {
+      panRef.current = null
+      track('pan', ctx())
+      return
+    }
+    const db = dragRef.current
+    if (!db) return
+    const x = Math.min(db.x1, db.x2)
+    const y = Math.min(db.y1, db.y2)
+    const w = Math.abs(db.x2 - db.x1)
+    const h = Math.abs(db.y2 - db.y1)
     setDragBox(null)
-    if (w * scale < 6 || h * scale < 6) return // a click, not a drag
+    if (w * k < 6 && h * k < 6) {
+      // a click, not a drag: once a box exists, clicks correct that object (left = include, right/Shift = exclude)
+      const box = activeBoxRef.current
+      if (p.mode !== 'assisted' || !box) return
+      const label: 0 | 1 = db.neg ? 0 : 1
+      const next = [...clicksRef.current, { x: db.x1, y: db.y1, label }]
+      clicksRef.current = next
+      setClicks(next)
+      track(label ? 'click_pos' : 'click_neg', ctx(), { x: db.x1, y: db.y1, n: next.length, after_box: true })
+      void runSegment(next, box)
+      return
+    }
+    if (w * k < 6 || h * k < 6) return // a thin line, not a box
     track('box_drawn', ctx(), { w, h })
-    if (p.mode === 'assisted') void runSegment([], [x, y, x + w, y + h])
-    else void commit([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], [x, y, w, h], 'manual', null)
+    if (p.mode === 'assisted') {
+      const b = [x, y, x + w, y + h]
+      setActiveBox(b)
+      clicksRef.current = []
+      setClicks([])
+      void runSegment([], b)
+    } else void commit([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], [x, y, w, h], 'manual', null)
   }
 
   // --- keyboard -----------------------------------------------------------------------------------------------
@@ -193,6 +290,13 @@ export default function Canvas(p: Props) {
       const t = e.target as HTMLElement
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
       if (/^[1-9]$/.test(e.key)) return p.onClassIndex(Number(e.key) - 1)
+      if (e.key === ' ') {
+        e.preventDefault()
+        return setSpaceHeld(true)
+      }
+      if (e.key === '0') return setView(null)
+      if (e.key === '+' || e.key === '=') return zoomAt(size.w / 2, size.h / 2, 1.25)
+      if (e.key === '-' || e.key === '_') return zoomAt(size.w / 2, size.h / 2, 0.8)
       switch (e.key.toLowerCase()) {
         case 'v': return p.onToolChange('select')
         case 's': return p.mode === 'assisted' ? p.onToolChange('sam') : undefined
@@ -210,7 +314,7 @@ export default function Canvas(p: Props) {
             const next = clicks.slice(0, -1)
             track('undo_click', ctx())
             setClicks(next)
-            if (next.length) void runSegment(next)
+            if (next.length || activeBox) void runSegment(next, activeBox ?? undefined)
             else setPreview(null)
           }
           return
@@ -219,13 +323,20 @@ export default function Canvas(p: Props) {
           return
       }
     }
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key === ' ') setSpaceHeld(false)
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [p, preview, polyPts, clicks, commit, reset, runSegment, ctx])
+    window.addEventListener('keyup', onKeyUp)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keyup', onKeyUp)
+    }
+  }, [p, preview, polyPts, clicks, activeBox, commit, reset, runSegment, ctx, zoomAt, size.w, size.h])
 
   // --- rendering ----------------------------------------------------------------------------------------------
-  const lw = 2 / scale // constant on-screen stroke width regardless of zoom
-  const r = 5 / scale
+  const lw = 2 / k // constant on-screen stroke width regardless of zoom
+  const r = 5 / k
   const color = colorOf(p.classes, p.activeClass)
 
   return (
@@ -233,14 +344,15 @@ export default function Canvas(p: Props) {
       <Stage
         width={size.w}
         height={size.h}
-        scaleX={scale}
-        scaleY={scale}
-        x={offset.x}
-        y={offset.y}
+        scaleX={k}
+        scaleY={k}
+        x={stageX}
+        y={stageY}
         onMouseDown={onDown}
         onMouseMove={onMove}
         onMouseUp={onUp}
-        style={{ cursor: p.tool === 'select' ? 'default' : 'crosshair' }}
+        onWheel={onWheel}
+        style={{ cursor: spaceHeld ? 'grab' : p.tool === 'select' ? 'default' : 'crosshair' }}
       >
         <Layer>
           {img && <KImage image={img} width={p.image.width} height={p.image.height} />}
@@ -254,7 +366,7 @@ export default function Canvas(p: Props) {
                 closed
                 fill={c + (sel ? '66' : '40')}
                 stroke={c}
-                strokeWidth={(sel ? 3.5 : 2) / scale}
+                strokeWidth={(sel ? 3.5 : 2) / k}
                 listening={p.tool === 'select'}
                 onMouseDown={(e) => {
                   e.cancelBubble = true
@@ -289,8 +401,11 @@ export default function Canvas(p: Props) {
               )}
           {preview &&
             (preview.polygons?.length ? preview.polygons : [preview.polygon]).map((poly, k) => (
-              <Line key={`pv-${k}`} points={flat(poly)} closed fill={color + '66'} stroke={color} strokeWidth={lw * 1.5} dash={[10 / scale, 6 / scale]} listening={false} />
+              <Line key={`pv-${k}`} points={flat(poly)} closed fill={color + '66'} stroke={color} strokeWidth={lw * 1.5} dash={[10 / k, 6 / k]} listening={false} />
             ))}
+          {activeBox && (
+            <Rect x={activeBox[0]} y={activeBox[1]} width={activeBox[2] - activeBox[0]} height={activeBox[3] - activeBox[1]} stroke={color} strokeWidth={lw} opacity={0.7} dash={[4 / k, 4 / k]} listening={false} />
+          )}
           {clicks.map((c, i) => (
             <Circle key={i} x={c.x} y={c.y} radius={r} fill={c.label ? '#00c853' : '#ff1744'} stroke="#fff" strokeWidth={lw} listening={false} />
           ))}
@@ -303,12 +418,19 @@ export default function Canvas(p: Props) {
             </>
           )}
           {dragBox && (
-            <Rect x={Math.min(dragBox.x1, dragBox.x2)} y={Math.min(dragBox.y1, dragBox.y2)} width={Math.abs(dragBox.x2 - dragBox.x1)} height={Math.abs(dragBox.y2 - dragBox.y1)} stroke={color} strokeWidth={lw * 1.5} dash={[8 / scale, 5 / scale]} listening={false} />
+            <Rect x={Math.min(dragBox.x1, dragBox.x2)} y={Math.min(dragBox.y1, dragBox.y2)} width={Math.abs(dragBox.x2 - dragBox.x1)} height={Math.abs(dragBox.y2 - dragBox.y1)} stroke={color} strokeWidth={lw * 1.5} dash={[8 / k, 5 / k]} listening={false} />
           )}
         </Layer>
       </Stage>
       {busy && <div className="busy">AI thinking…</div>}
-      {preview && <div className="hint">Enter = accept · Backspace = undo click · Esc = discard</div>}
+      {preview && (
+        <div className="hint">
+          {activeBox ? 'Click = add part · right-click/Shift = remove · ' : ''}Enter = accept · Backspace = undo click · Esc = discard
+        </div>
+      )}
+      <div className="zoom">
+        {Math.round((k / fit) * 100)}% · wheel/pinch = zoom · Space+drag = pan · <kbd>0</kbd> = fit
+      </div>
     </div>
   )
 }
