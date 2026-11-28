@@ -3,7 +3,7 @@ import { api } from './api'
 import Canvas, { colorOf } from './Canvas'
 import LabelEditor from './LabelEditor'
 import { flush, track } from './telemetry'
-import type { Annotation, AnnotationIn, ImageRec, Mode, Project, Tool } from './types'
+import type { Annotation, AnnotationIn, ImageRec, MissedObject, Mode, Project, Proposal, Tool } from './types'
 
 export default function App() {
   const [projects, setProjects] = useState<Project[]>([])
@@ -21,6 +21,14 @@ export default function App() {
   const [newName, setNewName] = useState('')
   const [newClasses, setNewClasses] = useState('')
   const [onlyDone, setOnlyDone] = useState(false)
+  // auto-annotate proposals and the missed-object check, both per image
+  const [proposals, setProposals] = useState<Proposal[]>([])
+  const [focusedProposal, setFocusedProposal] = useState<number | null>(null)
+  const [autoBusy, setAutoBusy] = useState(false)
+  const [sensitivity, setSensitivity] = useState(0.2)
+  const [missed, setMissed] = useState<MissedObject[]>([])
+  const [missedShownFor, setMissedShownFor] = useState<number | null>(null)
+  const [checkMissed, setCheckMissed] = useState(true)
 
   const image = useMemo(() => images.find((i) => i.id === imageId) ?? null, [images, imageId])
   const fail = (e: unknown) => setInfo(`Error: ${(e as Error).message}`)
@@ -51,6 +59,10 @@ export default function App() {
 
   useEffect(() => {
     setSelectedId(null)
+    setProposals([])
+    setFocusedProposal(null)
+    setMissed([])
+    setMissedShownFor(null)
     if (imageId == null) return setAnnotations([])
     api.annotations(imageId).then(setAnnotations).catch(fail)
   }, [imageId])
@@ -128,6 +140,79 @@ export default function App() {
     }
   }
 
+  // once the user labels something, drop "missed" boxes it now accounts for
+  useEffect(() => {
+    if (!missed.length) return
+    const boxes = annotations.map((a) => [a.bbox[0], a.bbox[1], a.bbox[0] + a.bbox[2], a.bbox[1] + a.bbox[3]])
+    const overlaps = (m: number[], b: number[]) => {
+      const iw = Math.max(0, Math.min(m[2], b[2]) - Math.max(m[0], b[0]))
+      const ih = Math.max(0, Math.min(m[3], b[3]) - Math.max(m[1], b[1]))
+      return iw * ih >= 0.3 * (m[2] - m[0]) * (m[3] - m[1])
+    }
+    const left = missed.filter((m) => !boxes.some((b) => overlaps(m.box, b)))
+    if (left.length !== missed.length) setMissed(left)
+  }, [annotations, missed])
+
+  const autoAnnotate = async () => {
+    if (!image || !project) return
+    if (!project.classes.length) return setInfo('Add labels first: auto-annotate looks for the labels you define')
+    setAutoBusy(true)
+    setInfo(`Looking for: ${project.classes.join(', ')}…`)
+    try {
+      const r = await api.autoAnnotate(image.id, sensitivity)
+      setProposals(r.proposals)
+      setFocusedProposal(r.proposals.length ? 0 : null)
+      track('auto_annotate', ctx(), {
+        n: r.proposals.length, n_detected: r.n_detected, n_already: r.n_already_annotated, threshold: sensitivity,
+      })
+      setInfo(
+        r.proposals.length
+          ? `${r.proposals.length} proposal(s): review each (Accept / Reject) – the AI can be wrong`
+          : r.n_detected
+            ? 'Everything the AI found is already annotated'
+            : 'The AI found nothing for these labels – try a higher sensitivity or label manually',
+      )
+    } catch (e) {
+      fail(e)
+    } finally {
+      setAutoBusy(false)
+    }
+  }
+
+  const resolveProposal = async (i: number, accept: boolean) => {
+    const pr = proposals[i]
+    if (!pr) return
+    if (accept) {
+      await onCreate({
+        class_name: pr.label, bbox: pr.bbox, polygon: pr.polygon, extra_polygons: (pr.polygons ?? []).slice(1),
+        source: 'auto', score: pr.score,
+      })
+    }
+    track(accept ? 'proposal_accept' : 'proposal_reject', ctx(), { label: pr.label, score: pr.score })
+    const rest = proposals.filter((_, j) => j !== i)
+    setProposals(rest)
+    setFocusedProposal(rest.length ? Math.min(i, rest.length - 1) : null)
+  }
+
+  const resolveAll = async (accept: boolean) => {
+    for (const pr of proposals) {
+      if (accept) {
+        await onCreate({
+          class_name: pr.label, bbox: pr.bbox, polygon: pr.polygon, extra_polygons: (pr.polygons ?? []).slice(1),
+          source: 'auto', score: pr.score,
+        })
+      }
+      track(accept ? 'proposal_accept' : 'proposal_reject', ctx(), { label: pr.label, score: pr.score, bulk: true })
+    }
+    setProposals([])
+    setFocusedProposal(null)
+  }
+
+  const relabelProposal = (i: number, label: string) => {
+    track('proposal_relabel', ctx(), { from: proposals[i]?.label, to: label })
+    setProposals((v) => v.map((x, j) => (j === i ? { ...x, label } : x)))
+  }
+
   const switchMode = (m: Mode) => {
     track('mode_switch', ctx(), { to: m })
     setMode(m)
@@ -141,6 +226,27 @@ export default function App() {
       track('done_blocked_unsaved', ctx())
       return setInfo('⚠ Unsaved outline on this image: press Enter to keep it or Esc to discard it, then Mark done.')
     }
+    if (proposals.length) {
+      track('done_blocked_proposals', ctx(), { n: proposals.length })
+      return setInfo(`⚠ ${proposals.length} AI proposal(s) not reviewed: Accept or Reject them (or Reject all), then Mark done.`)
+    }
+    // missed-object check (AI-assisted only, once per image): a second press continues anyway
+    if (mode === 'assisted' && checkMissed && missedShownFor !== image.id) {
+      try {
+        const r = await api.missed(image.id)
+        setMissedShownFor(image.id)
+        if (r.objects.length) {
+          setMissed(r.objects)
+          track('missed_shown', ctx(), { n: r.objects.length, n_annotations: annotations.length })
+          return setInfo(
+            `🟧 The AI sees ${r.objects.length} thing(s) without a label (orange). Click one to outline it, or press Mark done again if they are not objects you need.`,
+          )
+        }
+      } catch {
+        /* the check is optional; never block finishing an image on it */
+      }
+    }
+    if (missed.length) track('missed_ignored', ctx(), { n: missed.length })
     track('image_done', ctx(), { n_annotations: annotations.length })
     await flush()
     try {
@@ -231,6 +337,10 @@ export default function App() {
             onInfo={setInfo}
             onPendingChange={setPending}
             classColors={project.class_colors}
+            proposals={proposals}
+            focusedProposal={focusedProposal}
+            onProposalClick={setFocusedProposal}
+            missed={missed}
           />
         ) : (
           <div className="empty">{project ? 'Upload images to start' : 'Create or select a project'}</div>
@@ -252,6 +362,43 @@ export default function App() {
             </button>
           ))}
         </div>
+        {mode === 'assisted' && project && image && (
+          <div className="auto">
+            <button className="ai" disabled={autoBusy || !project.classes.length} onClick={() => void autoAnnotate()}
+              title="Finds every object of your labels in this image and outlines it. You review each proposal.">
+              {autoBusy ? 'Searching…' : '✨ Auto-annotate image'}
+            </button>
+            <label title="Lower = finds more, including more wrong proposals">
+              Sensitivity
+              <select value={sensitivity} onChange={(e) => setSensitivity(Number(e.target.value))}>
+                <option value={0.1}>high</option>
+                <option value={0.2}>normal</option>
+                <option value={0.35}>strict</option>
+              </select>
+            </label>
+            {proposals.length > 0 && (
+              <>
+                <ul className="props">
+                  {proposals.map((pr, i) => (
+                    <li key={i} className={i === focusedProposal ? 'cur' : ''} onClick={() => setFocusedProposal(i)}>
+                      <span className="sw" style={{ background: colorOf(project.classes, pr.label, project.class_colors) }} />
+                      <select value={pr.label} onClick={(e) => e.stopPropagation()} onChange={(e) => relabelProposal(i, e.target.value)}>
+                        {project.classes.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                      <small>{Math.round(pr.score * 100)}%</small>
+                      <button title="Accept" onClick={(e) => { e.stopPropagation(); void resolveProposal(i, true) }}>✓</button>
+                      <button title="Reject" onClick={(e) => { e.stopPropagation(); void resolveProposal(i, false) }}>✗</button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="row">
+                  <button onClick={() => void resolveAll(true)}>Accept all</button>
+                  <button onClick={() => void resolveAll(false)}>Reject all</button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <h2>Labels</h2>
         {project && (
           <LabelEditor
@@ -282,9 +429,16 @@ export default function App() {
           ))}
         </ul>
         <button className="primary" disabled={!image} onClick={markDoneAndNext}>Mark done &amp; next image</button>
+        {mode === 'assisted' && (
+          <label className="chk">
+            <input type="checkbox" checked={checkMissed} onChange={(e) => setCheckMissed(e.target.checked)} /> check for missed objects first
+          </label>
+        )}
         <p className="help">
           <b>AI box (recommended):</b> drag a tight box around one object, then click to add a missed part, right-click/Shift to remove a wrong part. <kbd>Enter</kbd> accept, <kbd>Backspace</kbd> undo click, <kbd>Esc</kbd> discard.
           <br /><b>AI click:</b> left = include, right/Shift = exclude.
+          <br /><b>Labels:</b> while outlining, the AI suggests a label from your label names and your earlier labels; it is used only when the AI is confident. Click a suggestion or press <kbd>1–9</kbd> to choose yourself.
+          <br /><b>Auto-annotate:</b> finds your labels in the whole image; accept ✓ or reject ✗ each proposal (Select tool: click one to highlight it).
           <br /><b>View:</b> wheel/pinch = zoom at cursor, <kbd>Space</kbd>+drag or middle-drag = pan, <kbd>0</kbd> = fit, <kbd>+</kbd>/<kbd>−</kbd> zoom.
           <br /><b>Select:</b> click a shape, drag its vertices to correct it, <kbd>Del</kbd> removes it, <kbd>1–9</kbd> changes its class.
         </p>

@@ -53,6 +53,8 @@ def update_annotation(annotation_id: int, body: AnnotationUpdate, db: Session = 
                       data.get("extra_polygons") or ann.extra_polygons or [])
     for k, v in data.items():
         setattr(ann, k, v)
+    if "bbox" in data or "polygon" in data:
+        ann.embedding, ann.embedding_model = None, None  # the crop changed; recomputed when next needed
     db.commit()
     return ann
 

@@ -104,3 +104,18 @@ def segment(req: SegmentRequest) -> dict:
         "embedding_cached": cached,
         "latency_ms": {"encode": round((t1 - t0) * 1000, 1), "decode": round((t2 - t1) * 1000, 1)},
     }
+
+
+# ------------------------------------------------------------------------------------------------- label assist
+# Auto-annotate, class suggestion and missed-object check (app/assist). Models load lazily on first use.
+from .assist.api import ImageRef  # noqa: E402
+from .assist.api import create_router as _create_assist_router  # noqa: E402
+
+
+def _load_ref(ref: ImageRef) -> tuple[np.ndarray, str]:
+    path = (DATA_DIR / ref.image_path).resolve()
+    image = _load(path)
+    return image, hashlib.sha1(f"{ref.image_id}:{path.stat().st_mtime_ns}".encode()).hexdigest()
+
+
+app.include_router(_create_assist_router(_load_ref, _backend))

@@ -14,6 +14,8 @@ NEW_COLUMNS = [
     ("images", "original_path", "VARCHAR(500)", None),
     ("images", "source_info", "VARCHAR(300)", None),
     ("projects", "class_colors", "JSON", "'{}'"),
+    ("annotations", "embedding", "JSON", None),
+    ("annotations", "embedding_model", "VARCHAR(120)", None),
 ]
 
 

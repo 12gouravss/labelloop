@@ -59,6 +59,22 @@ and the user study (`eval/study.py`, `docs/USER_STUDY.md`). Newest decisions at 
 | Labels are project data (list + colours), never code | Users bring their own classes | Per-project label editor: add, rename, recolour, reorder (order = hotkeys 1-9), delete |
 | Rename updates existing annotations; deleting a used label requires "move to" or "delete them" | Renaming or deleting must not corrupt existing work | No annotation can end up with an unknown label (tested) |
 
+## AI that works on new image types and classes (label assistance)
+
+No model is trained on a fixed class list. Three pretrained, open-vocabulary models (all Apache-2.0) take the
+project's own label names as text, and the project's own labelled objects as examples.
+
+| Decision | Problem | Why |
+|---|---|---|
+| Class suggestion = SigLIP zero-shot (label names) blended with few-shot kNN (the user's labelled objects from *other* images) | Users define any labels; the AI must name objects it was never trained on | Works from the first object (names) and improves as the user labels (examples). Few-shot weight = n/(n+10), and only redistributes probability among labels that have examples, so an unlabelled label is not pushed out |
+| Suggestion is used automatically only when confident (p >= 0.7 and >= 0.25 ahead of #2), otherwise shown as chips | A wrong automatic label is worse than none: it is easy to miss | COCO dev (97 objects, 6 labels): at 0.6 the automatic label was wrong 1 in 13 times; at 0.7 it is used for 91% of objects and right 95.5% (names only), 66% / 98.4% once the user has examples. The margin had no effect in any setting |
+| Open-set guard: SigLIP's sigmoid per (object, label) < 0.0008 = "none of your labels fits - new label?", unless the object clearly resembles the user's examples (similarity >= 0.78) | The ranking always picks one of the existing labels, even for an object whose label is missing | COCO dev, leave-one-label-out: the label-name signal separates well (AUROC 0.94; catches 77% of missing-label objects while keeping 95% of normal ones); the examples signal is weaker (AUROC 0.81), so requiring both caught only 24%. Examples now only overrule when clearly similar (helps labels with uninformative names) |
+| Embeddings stored per annotation, computed lazily, cleared when the outline changes, tagged with the model id | Few-shot needs the user's examples, without slowing down saving | Earlier work (e.g. the user study) becomes examples automatically; a model change never mixes embeddings |
+| Auto-annotate = OWLv2 prompted with the label names -> SAM 2 outline per box -> proposals the user accepts or rejects | Speed up images with many objects of known labels | Nothing is saved without review; Mark done is blocked while proposals are unreviewed; objects already annotated are not proposed again |
+| Missed-object check = OWLv2 prompted with the project's labels (low threshold), minus everything an annotation accounts for, before Mark done | The user study showed omissions: 11 objects skipped in AI-assisted mode vs 3 manual | First version used class-agnostic objectness: it caught 84% of forgotten objects but raised ~9 false flags per image (anything object-like), unusable. Label-prompted version on the same forgotten objects: at 0.15, 78% found with 0.96 false flags per image (objectness at a similar 74%: 8.5 per image) Shown once per image; clicking a flagged box starts an AI outline; a second Mark done continues. Same filter (`backend/app/services/geometry.py`) in app and evaluation |
+| Box conversion checked against transformers' own OWLv2 post-processing (max difference 1e-5 px) | OWLv2 pads images to a square, an easy source of shifted boxes | Verified for landscape and portrait images |
+| No fine-tuning of SAM 2 / OWLv2 / SigLIP | Fine-tuning on COCO would specialise the models to COCO classes, against the any-domain requirement | Generalisation comes from open-vocabulary pretraining plus per-project few-shot examples; measured per domain in step 3 |
+
 ## Evaluation
 
 | Decision | Why |
@@ -67,4 +83,5 @@ and the user study (`eval/study.py`, `docs/USER_STUDY.md`). Newest decisions at 
 | Official COCO rasterization (pycocotools) for ground truth | OpenCV filled polygons differently: a perfect 15x12 px prediction scored only 0.865 |
 | Paired bootstrap CIs (`eval/compare_runs.py`) | Distinguishes real differences from noise on the same instances |
 | User study: within-subject, ABBA blocks, no image labelled twice, quality vs COCO gold | One annotator, so practice and learning effects must be controlled; speed without quality is meaningless |
+| Generalisation measured on Roboflow 100 domains (MRI, microscopy, documents, thermal, satellite, fine-grained electronics; CC BY 4.0) with all thresholds frozen from COCO dev (`eval/prepare_rf100.py`, `eval/eval_domains.py`) | The requirement is any image domain and any user labels; COCO is the easy case. Includes datasets whose label names are meaningless (label0/1/2) or misleading (cloud patterns named Fish/Flower) to test learning from the user's own labels |
 | Report protocol deviations instead of hiding them (8 redone images; analysis with and without) | Honest evidence: -30% time with them, -46% (CI 9-69 s) without; actions -85% either way |

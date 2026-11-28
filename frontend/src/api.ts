@@ -1,4 +1,6 @@
-import type { Annotation, AnnotationIn, ClickPt, ImageRec, LabelStat, Project, SegmentResult } from './types'
+import type {
+  Annotation, AnnotationIn, ClickPt, ImageRec, LabelStat, MissedObject, Project, Proposal, SegmentResult, SuggestResult,
+} from './types'
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init)
@@ -51,6 +53,11 @@ export const api = {
   deleteAnnotation: (id: number) => req<void>(`/annotations/${id}`, { method: 'DELETE' }),
   segment: (imageId: number, points: ClickPt[], box?: number[]) =>
     req<SegmentResult>('/ai/segment', json('POST', { image_id: imageId, points, box: box ?? null })),
+  suggest: (imageId: number, box: number[]) => req<SuggestResult>('/ai/suggest', json('POST', { image_id: imageId, box })),
+  autoAnnotate: (imageId: number, threshold: number) =>
+    req<{ proposals: Proposal[]; n_detected: number; n_already_annotated: number }>(
+      '/ai/auto-annotate', json('POST', { image_id: imageId, threshold })),
+  missed: (imageId: number) => req<{ objects: MissedObject[] }>('/ai/missed', json('POST', { image_id: imageId })),
   aiHealth: () =>
     req<{ status: string; backend: string | null; device: string | null; model_id?: string | null; error?: string | null }>('/ai/health'),
   exportUrl: (projectId: number, format: 'coco' | 'yolo' | 'yolo-seg', onlyDone: boolean) =>

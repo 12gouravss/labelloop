@@ -145,3 +145,30 @@ class EventIn(BaseModel):
 class EventOut(EventIn):
     model_config = ConfigDict(from_attributes=True)
     id: int
+
+
+def _check_box(v: list[float]) -> list[float]:
+    if v[2] <= v[0] or v[3] <= v[1]:
+        raise ValueError("box must be [x1, y1, x2, y2] with x2 > x1 and y2 > y1")
+    return v
+
+
+class SuggestRequest(BaseModel):
+    image_id: int
+    box: BBox  # [x1, y1, x2, y2] of the object to name
+
+    @field_validator("box")
+    @classmethod
+    def _box(cls, v: list[float]) -> list[float]:
+        return _check_box(v)
+
+
+class AutoAnnotateRequest(BaseModel):
+    image_id: int
+    labels: list[str] | None = None  # subset of the project's labels; default all
+    threshold: float = Field(0.2, ge=0.01, le=0.99)
+
+
+class MissedRequest(BaseModel):
+    image_id: int
+    threshold: float | None = Field(None, ge=0.01, le=0.99)  # default: MISSED_THRESHOLD

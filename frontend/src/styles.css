@@ -61,3 +61,22 @@ details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; margin-
 .addlabel { display: flex; gap: 6px; margin: 6px 0 12px; }
 .addlabel input { flex: 1; min-width: 0; }
 .conv { margin-left: 4px; font-weight: 700; color: #0047ab; }
+
+/* --- label assistance --- */
+.hint .suggest { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.hint .chips { display: inline-flex; gap: 6px; align-items: center; }
+.hint .chips.muted { opacity: 0.7; }
+.hint .chips button { background: #fff; color: #111; border: 2px solid #888; border-radius: 12px; padding: 1px 8px; font-size: 13px; cursor: pointer; }
+.hint .chips button.on { background: #111; color: #fff; }
+.auto { border: 1px solid #ccc; border-radius: 6px; padding: 8px; margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.auto button.ai { background: #6200ea; color: #fff; font-weight: 600; border: none; padding: 8px; border-radius: 4px; cursor: pointer; }
+.auto button.ai:disabled { opacity: 0.6; cursor: default; }
+.auto label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.auto .props { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+.auto .props li { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 4px; cursor: pointer; }
+.auto .props li.cur { background: #ede7f6; outline: 2px solid #6200ea; }
+.auto .props li select { flex: 1; min-width: 0; }
+.auto .props li button { padding: 0 6px; cursor: pointer; }
+.auto .row { display: flex; gap: 6px; }
+.auto .row button { flex: 1; }
+.hint .newlabel { color: #ffd600; font-style: normal; font-weight: 600; }

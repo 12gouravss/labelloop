@@ -1,9 +1,9 @@
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Circle, Image as KImage, Layer, Line, Rect, Stage } from 'react-konva'
+import { Circle, Group, Image as KImage, Label, Layer, Line, Rect, Stage, Tag, Text } from 'react-konva'
 import { api } from './api'
 import { track } from './telemetry'
-import type { Annotation, AnnotationIn, ClickPt, ImageRec, Mode, SegmentResult, Tool } from './types'
+import type { Annotation, AnnotationIn, ClickPt, ImageRec, MissedObject, Mode, Proposal, SegmentResult, SuggestResult, Tool } from './types'
 
 export const PALETTE = ['#d62728', '#1f77b4', '#2ca02c', '#ff7f0e', '#9467bd', '#8c564b', '#e377c2', '#17becf', '#bcbd22', '#000000']
 // a label's colour: the user's choice if set, otherwise a high-contrast palette colour by label position
@@ -28,6 +28,19 @@ interface Props {
   onInfo: (msg: string) => void
   onPendingChange?: (pending: boolean) => void
   classColors?: Record<string, string>
+  proposals?: Proposal[] // auto-annotate results waiting for accept/reject
+  focusedProposal?: number | null
+  onProposalClick?: (i: number) => void
+  missed?: MissedObject[] // possibly unlabelled objects (missed-object check)
+}
+
+const toXyxy = (b: number[]) => [b[0], b[1], b[0] + b[2], b[1] + b[3]]
+const boxIou = (a: number[], b: number[]) => {
+  const iw = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]))
+  const ih = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
+  const inter = iw * ih
+  const u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+  return u > 0 ? inter / u : 0
 }
 
 const flat = (poly: number[][]) => poly.flat()
@@ -84,6 +97,13 @@ export default function Canvas(p: Props) {
   }
   const reqId = useRef(0)
 
+  // --- class suggestion for the object being outlined ----------------------------------------------------------
+  const [suggest, setSuggest] = useState<SuggestResult | null>(null)
+  // label for this object only: from a confident AI suggestion, or the user's pick (chip or 1-9) while outlining
+  const [objClass, setObjClass] = useState<{ label: string; by: 'ai' | 'user' } | null>(null)
+  const suggestReq = useRef(0)
+  const suggestedBox = useRef<number[] | null>(null)
+
   // --- view (zoom / pan) --------------------------------------------------------------------------------------
   // null = fit the image to the canvas; otherwise k = screen pixels per image pixel, (x, y) = stage offset
   const [view, setView] = useState<{ k: number; x: number; y: number } | null>(null)
@@ -106,6 +126,10 @@ export default function Canvas(p: Props) {
 
   const reset = useCallback(() => {
     reqId.current++ // invalidate in-flight AI requests
+    suggestReq.current++
+    suggestedBox.current = null
+    setSuggest(null)
+    setObjClass(null)
     setClicks([])
     setPreview(null)
     setPolyPts([])
@@ -186,15 +210,66 @@ export default function Canvas(p: Props) {
     [p, ctx],
   )
 
+  const runSuggest = useCallback(
+    async (box: number[]) => {
+      const id = ++suggestReq.current
+      try {
+        const r = await api.suggest(p.image.id, box)
+        if (id !== suggestReq.current) return
+        setSuggest(r)
+        const top = r.suggestions[0]
+        if (r.confident && top) setObjClass((c) => (c?.by === 'user' ? c : { label: top.label, by: 'ai' }))
+        else setObjClass((c) => (c?.by === 'user' ? c : null))
+        track('suggest_shown', ctx(), {
+          top: top?.label, p: top?.p, confident: r.confident, n_exemplars: r.n_exemplars, few_shot_weight: r.few_shot_weight,
+          maybe_new_label: r.maybe_new_label ?? null, label_match: r.label_match ?? null, exemplar_sim: r.exemplar_sim ?? null,
+        })
+      } catch {
+        /* suggestions are optional: the outline still works without them */
+      }
+    },
+    [p.image.id, ctx],
+  )
+
+  // ask for a label once the first outline of an object appears, and again if the object changed a lot
+  useEffect(() => {
+    if (p.mode !== 'assisted' || !preview || preview.empty || !p.classes.length) return
+    const box = activeBox ?? toXyxy(preview.bbox)
+    if (suggestedBox.current && boxIou(box, suggestedBox.current) >= 0.6) return
+    suggestedBox.current = box
+    void runSuggest(box)
+  }, [preview, activeBox, p.mode, p.classes.length, runSuggest])
+
+  const pickObjClass = (label: string, how: string) => {
+    setObjClass({ label, by: 'user' })
+    track('suggest_pick', ctx(), { label, how, rank: suggest?.suggestions.findIndex((x) => x.label === label) ?? null })
+  }
+
   const commit = useCallback(
     async (polygon: number[][], bbox: number[], source: string, score: number | null, extra: number[][][] = []) => {
-      if (!p.activeClass) return p.onInfo('Add a class to the project first')
-      await p.onCreate({ class_name: p.activeClass, bbox, polygon, extra_polygons: extra, source, score })
-      track('annotation_commit', ctx(), { source, class_name: p.activeClass, pieces: 1 + extra.length })
+      const cls = objClass?.label ?? p.activeClass
+      if (!cls) return p.onInfo('Add a label to the project first (Labels panel)')
+      await p.onCreate({ class_name: cls, bbox, polygon, extra_polygons: extra, source, score })
+      const top = suggest?.suggestions[0]
+      track('annotation_commit', ctx(), {
+        source, class_name: cls, pieces: 1 + extra.length,
+        // how the label was chosen, to measure suggestion accuracy from real use
+        class_by: objClass?.by ?? 'default', suggested: top?.label ?? null, suggested_p: top?.p ?? null,
+        suggest_confident: suggest?.confident ?? null,
+      })
       reset()
     },
-    [p, ctx, reset],
+    [p, ctx, reset, objClass, suggest],
   )
+
+  // clicking an orange "possibly missed" box starts an AI outline from it
+  const startFromBox = (b: number[]) => {
+    if (p.mode !== 'assisted') return
+    reset()
+    setActiveBox(b)
+    track('missed_box_used', ctx())
+    void runSegment([], b)
+  }
 
   // --- pointer handling ---------------------------------------------------------------------------------------
   const pos = (e: KonvaEventObject<MouseEvent>) => {
@@ -292,7 +367,11 @@ export default function Canvas(p: Props) {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return
-      if (/^[1-9]$/.test(e.key)) return p.onClassIndex(Number(e.key) - 1)
+      if (/^[1-9]$/.test(e.key)) {
+        const cls = p.classes[Number(e.key) - 1]
+        if (cls && (preview || polyPts.length)) pickObjClass(cls, 'key') // label for the object being outlined
+        return p.onClassIndex(Number(e.key) - 1)
+      }
       if (e.key === ' ') {
         e.preventDefault()
         return setSpaceHeld(true)
@@ -335,12 +414,13 @@ export default function Canvas(p: Props) {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keyup', onKeyUp)
     }
-  }, [p, preview, polyPts, clicks, activeBox, commit, reset, runSegment, ctx, zoomAt, size.w, size.h])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p, preview, polyPts, clicks, activeBox, commit, reset, runSegment, ctx, zoomAt, size.w, size.h, suggest])
 
   // --- rendering ----------------------------------------------------------------------------------------------
   const lw = 2 / k // constant on-screen stroke width regardless of zoom
   const r = 5 / k
-  const color = colorOf(p.classes, p.activeClass, p.classColors)
+  const color = colorOf(p.classes, objClass?.label ?? p.activeClass, p.classColors)
 
   return (
     <div ref={wrap} className="canvas-wrap" onContextMenu={(e) => e.preventDefault()}>
@@ -402,6 +482,49 @@ export default function Canvas(p: Props) {
                   />
                 )),
               )}
+          {(p.proposals ?? []).map((pr, i) => {
+            const c = colorOf(p.classes, pr.label, p.classColors)
+            const focus = i === p.focusedProposal
+            return (pr.polygons?.length ? pr.polygons : [pr.polygon]).map((poly, j) => (
+              <Line
+                key={`pr-${i}-${j}`}
+                points={flat(poly)}
+                closed
+                fill={c + (focus ? '55' : '22')}
+                stroke={c}
+                strokeWidth={(focus ? 3 : 2) / k}
+                dash={[6 / k, 4 / k]}
+                onMouseDown={(e) => {
+                  if (p.tool !== 'select') return
+                  e.cancelBubble = true
+                  p.onProposalClick?.(i)
+                }}
+                listening={p.tool === 'select'}
+              />
+            ))
+          })}
+          {(p.missed ?? []).map((m, i) => {
+            const pad = 4 / k // drawn just outside the object so it stays visible on any colour
+            return (
+              <Group
+                key={`ms-${i}`}
+                listening={p.mode === 'assisted' && !preview}
+                onMouseDown={(e) => {
+                  e.cancelBubble = true
+                  startFromBox(m.box)
+                }}
+              >
+                <Rect x={m.box[0] - pad} y={m.box[1] - pad} width={m.box[2] - m.box[0] + 2 * pad} height={m.box[3] - m.box[1] + 2 * pad}
+                  stroke="#000" strokeWidth={5 / k} fill="#ff910026" />
+                <Rect x={m.box[0] - pad} y={m.box[1] - pad} width={m.box[2] - m.box[0] + 2 * pad} height={m.box[3] - m.box[1] + 2 * pad}
+                  stroke="#ff9100" strokeWidth={3 / k} dash={[10 / k, 5 / k]} />
+                <Label x={m.box[0] - pad} y={m.box[1] - pad - 20 / k}>
+                  <Tag fill="#ff9100" />
+                  <Text text={`missed${m.label ? ' ' + m.label : ''}? click to outline`} fontSize={13 / k} padding={3 / k} fill="#000" fontStyle="bold" />
+                </Label>
+              </Group>
+            )
+          })}
           {preview &&
             (preview.polygons?.length ? preview.polygons : [preview.polygon]).map((poly, k) => (
               <Line key={`pv-${k}`} points={flat(poly)} closed fill={color + '66'} stroke={color} strokeWidth={lw * 1.5} dash={[10 / k, 6 / k]} listening={false} />
@@ -428,7 +551,34 @@ export default function Canvas(p: Props) {
       {busy && <div className="busy">AI thinking…</div>}
       {preview && (
         <div className="hint">
-          {activeBox ? 'Click = add part · right-click/Shift = remove · ' : ''}Enter = accept · Backspace = undo click · Esc = discard
+          {p.mode === 'assisted' && p.classes.length > 0 && (
+            <div className="suggest">
+              <span>
+                Label: <b style={{ color }}>{objClass?.label ?? p.activeClass}</b>
+                {objClass?.by === 'ai' ? ' (AI)' : objClass?.by === 'user' ? ' (you)' : ''}
+              </span>
+              {suggest ? (
+                <span className="chips" title={suggest.n_exemplars ? `uses ${suggest.n_exemplars} of your labelled objects` : 'from the label names only'}>
+                  {suggest.maybe_new_label ? <em className="newlabel">none of your labels fits well – new label?</em> : null}
+                  {suggest.maybe_new_label ? 'closest:' : suggest.confident ? 'AI thinks:' : 'AI unsure:'}
+                  {suggest.suggestions.slice(0, 3).map((s) => (
+                    <button
+                      key={s.label}
+                      className={s.label === (objClass?.label ?? p.activeClass) ? 'on' : ''}
+                      style={{ borderColor: colorOf(p.classes, s.label, p.classColors) }}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={() => pickObjClass(s.label, 'chip')}
+                    >
+                      {s.label} {Math.round(s.p * 100)}%
+                    </button>
+                  ))}
+                </span>
+              ) : (
+                <span className="chips muted">AI is naming it…</span>
+              )}
+            </div>
+          )}
+          {activeBox ? 'Click = add part · right-click/Shift = remove · ' : ''}Enter = accept · 1–9 = label · Backspace = undo click · Esc = discard
         </div>
       )}
       <div className="zoom">

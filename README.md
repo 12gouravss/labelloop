@@ -113,3 +113,21 @@ make dev-frontend              # UI on :5173 (proxies /api)
 | Libraries | FastAPI, SQLAlchemy, Pydantic, OpenCV, Pillow, PyTorch, 🤗 Transformers, React, Konva | MIT / BSD / Apache-2.0 |
 
 Datasets used for evaluation are listed with licenses in [`docs/DATASETS.md`](docs/DATASETS.md). This repository's own code is MIT-licensed.
+
+## AI label assistance (any labels, any image type)
+
+All three features use the project's own label names and the user's own labelled objects. No model is trained on a fixed class list.
+
+| Feature | Model (pretrained, Apache-2.0) | What the user sees |
+|---|---|---|
+| Label suggestion | SigLIP (`google/siglip-base-patch16-224`) zero-shot + few-shot from your labels | Chips while outlining; used automatically only when confident; "new label?" when none fits |
+| Auto-annotate image | OWLv2 (`google/owlv2-base-patch16-ensemble`) + SAM 2 outlines | Proposals to accept ✓ / reject ✗; Mark done waits until all are reviewed |
+| Missed-object check | OWLv2 objectness | Orange "missed?" boxes before Mark done; click one to outline it |
+
+The models download on first use (~1.5 GB in total). Evaluate them on any COCO-format dataset:
+
+```
+python -m eval.eval_assist --coco data_eval/coco_subset/instances_subset.json --images data_eval/coco_subset/images --split dev --out results/assist_coco_dev
+```
+
+Thresholds (`SUGGEST_CONFIDENT_P`, `SUGGEST_CONFIDENT_MARGIN`, `SUGGEST_MIN_MATCH`, `SUGGEST_MIN_EXEMPLAR_SIM`) are backend environment variables, calibrated from that evaluation (see docs/DECISIONS.md).

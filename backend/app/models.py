@@ -53,6 +53,10 @@ class Annotation(Base):
     extra_polygons: Mapped[list] = mapped_column(JSON, default=list)
     source: Mapped[str] = mapped_column(String(20), default="manual")  # manual | sam2 | grabcut | ...
     score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # appearance embedding of the object crop (SigLIP), filled lazily; the project's few-shot examples for
+    # class suggestion. Cleared when the geometry changes; tagged with the model so models are never mixed.
+    embedding: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(String(120), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     image: Mapped[Image] = relationship(back_populates="annotations")

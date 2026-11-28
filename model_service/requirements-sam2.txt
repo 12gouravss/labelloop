@@ -2,3 +2,6 @@
 torch>=2.4
 transformers>=4.56
 torchvision>=0.19  # transformers' Sam2ImageProcessor imports it
+# label assistance (SigLIP tokenizer)
+sentencepiece>=0.2
+protobuf>=4

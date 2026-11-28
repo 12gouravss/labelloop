@@ -13,3 +13,7 @@ results/
 .DS_Store
 data_eval/
 .venv-model/
+.step2_backup/
+.step2_incoming/
+.step2b_incoming/
+.step2b_backup/

@@ -55,3 +55,33 @@ export interface SegmentResult {
 
 export type Tool = 'select' | 'sam' | 'box' | 'polygon'
 export type Mode = 'manual' | 'assisted'
+
+export interface Suggestion {
+  label: string
+  p: number
+}
+
+export interface SuggestResult {
+  suggestions: Suggestion[]
+  confident: boolean // safe to use without asking (high probability and a clear lead)
+  few_shot_weight: number // how much the project's own examples counted (0 = label names only)
+  n_exemplars: number
+  maybe_new_label?: boolean // no existing label fits well: perhaps add a new one
+  label_match?: number | null
+  exemplar_sim?: number | null
+}
+
+export interface Proposal {
+  label: string
+  score: number
+  box: number[] // [x1, y1, x2, y2] from the detector
+  bbox: number[] // [x, y, w, h] of the SAM 2 outline
+  polygon: number[][]
+  polygons?: number[][][]
+}
+
+export interface MissedObject {
+  score: number
+  label?: string // which of the project's labels it looks like
+  box: number[] // [x1, y1, x2, y2]
+}
