@@ -153,7 +153,8 @@ def main() -> None:
 
     out = Path(args.out)
     (out / "images").mkdir(parents=True, exist_ok=True)
-    subset = select_subset(load_val_annotations(out, args.annotations, args.source), args.classes, args.n, args.seed, args.min_area)
+    annotations = load_val_annotations(out, args.annotations, args.source)
+    subset = select_subset(annotations, args.classes, args.n, args.seed, args.min_area)
 
     print(f"Downloading {len(subset['images'])} images...")
     with ThreadPoolExecutor(max_workers=8) as pool:

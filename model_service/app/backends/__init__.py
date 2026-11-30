@@ -2,7 +2,16 @@ import os
 
 from .base import POLYGON_SETTINGS, Click, Prediction, Segmenter, bbox_of, mask_to_polygon, mask_to_polygons
 
-__all__ = ["POLYGON_SETTINGS", "Click", "Prediction", "Segmenter", "bbox_of", "mask_to_polygon", "mask_to_polygons", "create_backend"]
+__all__ = [
+    "POLYGON_SETTINGS",
+    "Click",
+    "Prediction",
+    "Segmenter",
+    "bbox_of",
+    "mask_to_polygon",
+    "mask_to_polygons",
+    "create_backend",
+]
 
 
 def _flag(name: str, default: bool = True) -> bool:

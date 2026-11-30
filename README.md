@@ -7,6 +7,18 @@ of pretrained models, and export the annotations **with the images** in COCO or 
 Built from scratch for the *AI Vision* course project at SRH University Heidelberg: no existing annotation tool was
 forked or wrapped. Full report: [`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx).
 
+## Submission
+
+| Item | Where |
+|---|---|
+| Report | [`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx) (PDF uploaded on Moodle) |
+| Source code | https://github.com/12gouravss/labelloop |
+| Run with one command | `docker compose up --build`, then open http://localhost:8080 ([Quick start](#quick-start)) |
+| Evaluation scripts | [`eval/`](eval/), results in [`results/`](results/) ([Reproducing the results](#reproducing-the-results)) |
+| Exported annotations with images (COCO) | [`dataset_stomata/`](dataset_stomata/) – [`STOMATA-coco.zip`](dataset_stomata/STOMATA-coco.zip) |
+| Demo video | uploaded on Moodle |
+| Experiment log and design decisions | [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+
 ## Requirements and where they are met
 
 | Requirement | How LabelLoop meets it | Evidence |
