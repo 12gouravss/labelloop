@@ -127,13 +127,163 @@ Findings:
 
 These results set the next iteration (section 10).
 
-## 10. Next iteration (planned)
+## 10. Goal for the next iterations: "never confidently wrong", not "100 % right"
 
-- Self-calibration per project: estimate from the user's own labelled objects (leave-one-out) how reliable the label
-  names and the examples are, weight them accordingly, and set a label automatically only when the estimated accuracy
-  on the user's own labels is high.
-- A stronger learner on the user's examples (logistic regression on the image embeddings instead of nearest-neighbour
-  averaging).
-- Visual examples for the detector: OWLv2 queried with embeddings of the user's labelled boxes (image-conditioned
-  detection), so auto-annotate and the missed-object check work when label names carry no meaning.
-- Re-run section 9 unchanged to measure the effect.
+100 % correct recognition is not a realistic target for an any-domain tool, and the evaluation shows why:
+
+- When a label name carries no information (e.g. "label0" for a tumour type), no model can know its meaning; it can
+  only be learned from objects the user has labelled.
+- Some of these domains are hard even for detectors trained on them: the Roboflow 100 authors report that their
+  trained baseline failed on brain-tumor and circuit-elements (github.com/roboflow/roboflow-100-benchmark).
+- Current vision-language detectors reach under 2 % zero-shot accuracy on difficult medical datasets of
+  Roboflow100-VL (Robicheaux et al., NeurIPS 2025 Datasets and Benchmarks).
+
+The design goal is therefore: high accuracy where label names describe the object, accuracy that grows with the
+user's labels where they do not, and no automatic label unless the AI has proven itself on the user's own labels.
+Planned in this order, each measured with section 9 unchanged and kept only if it helps:
+
+1. The AI checks itself on the user's labels (section 11).
+2. A trained classifier on the user's examples instead of nearest-neighbour averaging (section 11).
+3. SAM 3 (Carion et al., 2025), which finds all instances of a concept from a text phrase *or image examples*, as a
+   replacement for OWLv2 + SAM 2 in auto-annotate and the missed-object check. Licence (SAM License) to be checked.
+4. DINOv3 image features (Siméoni et al., 2025) as an alternative to SigLIP for learning from examples on medical
+   and microscopy images. Licence to be checked.
+
+## 11. Iteration: label suggestion that checks itself on the user's labels
+
+| Problem (section 9) | Change |
+|---|---|
+| A threshold set on COCO set labels automatically on stomata for every object, right 31 % of the time | Per project, the three ways to name an object (label names; a classifier trained on the user's labelled objects; both averaged) are cross-validated on the user's own labelled objects, grouped by image. The most accurate one is used. A label is set automatically only from the probability at which that method was right ≥ 95 % of the time on the user's labels (at least 8 cases), and never before 6 labelled objects across 2 labels |
+| Learning from examples barely helped (nearest-neighbour averaging blended with possibly meaningless names) | Logistic regression on the image embeddings (balanced classes), trained per project, cached until the labels change |
+| The user could not see how far to trust the AI | The suggestion bar shows "AI on your labels: NN %" and what the AI relies on (label names / your labelled objects / both) |
+
+Evaluation: `eval/eval_assist.py` (`suggestion_calibrated`) simulates a project with K labelled objects per label from
+other images, for every image; results to be added from `results/assist_domains/domains.md`.
+
+Results (`results/assist_domains_v2`, same images as section 9, 10 labelled objects per label unless stated):
+
+| Domain | Auto label used / right, before (fixed threshold) | After (self-check) | Correct suggestion, before → after | AI's own estimate vs actual |
+|---|---|---|---|---|
+| COCO dev | 91 % / 95.5 % | 85 % / 96 % | 93 % → 93 % | 95 % vs 93 % |
+| Stomata | **100 % / 31 %** | 0 % | 34 % → 44 % | 57 % vs 44 % |
+| Brain MRI | 0 % | 0 % | 40 % → 39 % | 40 % vs 39 % |
+| Satellite clouds | 1 % / 0 % | 0 % | 29 % → 39 % | 36 % vs 39 % |
+| Thermal | 40 % / 89 % | < 1 % | 72 % → 66 % | 55 % vs 66 % |
+| Documents | 71 % / 69 % | 1 % / 100 % | 69 % → 65 % | 72 % vs 65 % |
+| Electronics | 0 % | 0 % | 33 % → 30 % | 31 % vs 30 % |
+
+Findings:
+
+1. The confidently-wrong behaviour is gone (stomata: from 100 % automatic at 31 % right to 0 % automatic).
+2. The self-check is honest: the AI's estimate of its own accuracy on the user's labels is close to its real
+   accuracy (within 0–13 points).
+3. Recognition in the hard domains improved only a little (+10 points on stomata and clouds, none on MRI). With
+   SigLIP features, even a trained classifier cannot separate these classes well: the bottleneck is the image
+   features, not the classifier.
+4. A remaining loophole: with 5 examples per label, documents got automatic labels that were right only 55 % of the
+   time; 8 successful checks were accepted as proof.
+
+Fixes after this run:
+
+| Problem | Change |
+|---|---|
+| A few lucky checks were accepted as proof | Automatic labels require the lower 90 % confidence bound (Wilson) of the precision on the user's labels to be ≥ 90 %. 8 of 8 right is no longer enough; about 15+ consecutive right answers are |
+| The classifier's probabilities are cautious (≈ 0.45 when always right), so fixed probability levels never triggered | Thresholds are taken from the method's own out-of-fold probabilities instead of a fixed ladder |
+
+## 12. Iteration: image features for learning from examples (DINOv2)
+
+| Problem | Change |
+|---|---|
+| SigLIP features barely separate the classes in MRI, microscopy and satellite images (section 11) | Option to learn from the user's examples with DINOv2 base features (Oquab et al., 2023; Apache-2.0; class token + mean patch token), while label names are still scored with SigLIP. DINOv3 (custom licence, gated download) only if DINOv2 helps |
+
+Results (`results/assist_domains_v3` = SigLIP with the stricter rule, `results/assist_domains_dino` = DINOv2; same
+images; correct suggestions with 10 labelled objects per label):
+
+| Domain | SigLIP | DINOv2 | Difference |
+|---|---|---|---|
+| COCO dev | 93 % | 93 % | 0 |
+| Electronics | 30 % | 46 % | **+16** |
+| Thermal | 66 % | 72 % | +6 |
+| Documents | 65 % | 67 % | +2 |
+| Brain MRI | 39 % | 41 % | +2 |
+| Satellite clouds | 39 % | 38 % | −1 |
+| Stomata | 44 % | 43 % | −1 |
+
+- DINOv2 helps on average (+4 points) but only clearly on electronics and thermal images; no gain on MRI, satellite
+  and microscopy. Not integrated into the app yet: it would need a second stored embedding per object for a small
+  average gain; detection (section 13) is the larger gap.
+- The stricter evidence rule removed the unreliable automatic labels on documents (now none). On COCO, automatic
+  labels are now set for 98 % of objects and are right 93 % of the time (before the rule change: 85 % / 96 %).
+
+## 13. Iteration: auto-annotate from the user's examples instead of label names
+
+Problem (section 9): auto-annotate and the missed-object check find nothing in 4 of 6 domains, because the detector is
+queried with the label *names*.
+
+Option considered first: SAM 3 (Carion et al., 2025), which segments all instances of a concept from a noun phrase or
+from example boxes. Not adopted because:
+
+| Issue | Detail |
+|---|---|
+| Access | The weights are gated on Hugging Face and access requests are reviewed by Meta; many academic requests are publicly reported as rejected. A course project with a fixed deadline cannot depend on it |
+| Examples must be in the same image | The documented exemplar prompts are boxes in the image being searched; objects labelled in *other* images cannot be used as examples |
+| Size | 0.9 B parameters (vs. 0.15 B for OWLv2 base), slower on a laptop GPU |
+| Licence | SAM License (custom, permits research and commercial use) – not a blocker |
+
+Change: the detector already in use (OWLv2) is queried with *visual examples*: the embedding of each object the user
+labelled in other images (the region whose predicted box best matches the user's box, as in OWL-ViT's
+image-conditioned detection), scored through the detector's own class head. A label's score is the best match over
+its examples. This needs no label name, no new model and no gated download. Measured as "visual" and
+"names or visual" (the higher of both scores), with 1, 5 and 10 examples per label.
+
+First attempt (`results/assist_domains_v4`) – failed in an instructive way:
+
+| Domain | Recall, label names | Recall, 10 visual examples | Precision, 10 visual examples |
+|---|---|---|---|
+| COCO dev | 81 % | 79 % | 2 % |
+| Documents | 6 % | **91 %** | 2 % |
+| Stomata | 0 % | **62 %** | 4 % |
+| Brain MRI | 0 % | **41 %** | 1 % |
+| Satellite clouds | 0 % | **34 %** | 1 % |
+| Electronics | 1 % | **20 %** | 8 % |
+| Thermal | 51 % | 72 % | 6 % |
+
+Precision was 1–8 % at *every* threshold from 0.3 to 0.9: the detector's class head is calibrated for comparing
+image regions with *text*; image-to-image similarity is much higher, so the sigmoid saturated near 1 for almost every
+region. The examples did find the objects (recall rose from near 0 to 20–91 % in the domains where label names
+failed), but the ranking was lost among false hits.
+
+Fix: score regions by cosine similarity to the closest example, and by the *margin* over the closest region of the
+user's background (parts of the labelled images that no annotation covers): a region is proposed only if it looks
+more like the user's objects than like the user's background. The threshold is chosen on COCO dev (best F1) and used
+unchanged on the six domains.
+
+Second attempt (`results/assist_domains_v5`), F1 of auto-annotate (harmonic mean of precision and recall), 10
+visual examples per label, background margin; threshold 0.1 chosen on COCO dev; the last column uses the best
+threshold for each domain chosen *after* seeing its results (an optimistic upper bound):
+
+| Domain | Label names | Visual examples, COCO threshold | Visual examples, best threshold per domain |
+|---|---|---|---|
+| COCO dev | **0.74** (P 0.68, R 0.81) | 0.57 (P 0.54, R 0.62) | 0.57 |
+| Thermal | **0.50** | 0.17 | 0.31 |
+| Documents | 0.10 | 0.10 | 0.32 (P 0.33, R 0.31) |
+| Stomata | 0.00 | 0.07 | 0.29 (P 0.20, R 0.52) |
+| Electronics | 0.01 | 0.06 | 0.22 |
+| Satellite clouds | 0.00 | 0.07 | 0.12 |
+| Brain MRI | 0.00 | 0.00 | 0.06 |
+
+Findings:
+
+1. The background margin fixed the ranking (COCO precision 2 % → 54 %); plain cosine similarity stays unusable
+   (best F1 ≤ 0.26 everywhere).
+2. Visual examples find objects that label names cannot (stomata, documents, electronics), but precision stays low:
+   even with a threshold picked per domain after the fact, F1 is 0.06–0.32. Most proposals would be wrong, so the user
+   would spend more time rejecting proposals than the feature saves.
+3. The best threshold differs by domain (0.03–0.1), the same pattern as label suggestion (section 9): a threshold
+   set on one domain does not transfer.
+4. MRI and satellite images barely work: the detector's region features hardly distinguish the classes there.
+
+Decision: **not integrated into the app.** Auto-annotate and the missed-object check keep using label names, which
+work on natural and thermal images; in other domains the user relies on SAM 2 outlines and the self-checking label
+suggestion (section 11). Future work: per-project threshold self-check (as in section 11) and detectors fine-tuned on
+the user's labels once a project has enough of them.

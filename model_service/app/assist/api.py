@@ -5,7 +5,10 @@ POST /v1/classify  ranked label suggestions for one object (zero-shot + the proj
 POST /v1/detect    auto-annotate: find every instance of the project's labels, each outlined by SAM 2
 POST /v1/objects   class-agnostic "things that look like objects" (missed-object check)
 """
+import hashlib
+import json
 import time
+from collections import OrderedDict
 from collections.abc import Callable
 from typing import Annotated
 
@@ -15,7 +18,8 @@ from pydantic import BaseModel, Field
 
 from ..backends import bbox_of, mask_to_polygons
 from . import models
-from .scoring import blend, few_shot_probs, zero_shot_probs
+from .calibration import Calibration, calibrate, predict
+from .scoring import zero_shot_probs
 
 Box = Annotated[list[float], Field(min_length=4, max_length=4)]
 
@@ -32,12 +36,16 @@ class EmbedRequest(ImageRef):
 class Exemplar(BaseModel):
     label: str
     embedding: list[float]
+    id: int | None = None  # annotation id (cache key for the per-project calibration)
+    image_id: int | None = None  # for cross-validation grouped by image
 
 
 class ClassifyRequest(ImageRef):
     box: Box
     labels: list[str] = Field(min_length=1)
     exemplars: list[Exemplar] = []
+    min_examples: int = Field(6, ge=2)
+    target_precision: float = Field(0.9, gt=0.5, le=1.0)  # lower confidence bound of the auto-label precision
 
 
 class DetectRequest(ImageRef):
@@ -60,6 +68,31 @@ def _model(name: str):
         raise HTTPException(503, f"{name} model not available: {type(exc).__name__}: {exc}") from exc
 
 
+_cal_cache: OrderedDict = OrderedDict()
+
+
+def _calibration(req: "ClassifyRequest", known: list, text: np.ndarray, scale: float) -> Calibration:
+    """Calibration on the user's labels, cached until the project's examples or labels change."""
+    ids = [(e.id, e.label, e.image_id) for e in known]
+    if any(i is None for i, _, _ in ids):  # no ids: key on the content
+        ids = [(hashlib.sha1(np.asarray(e.embedding, np.float32).tobytes()).hexdigest(), e.label, e.image_id)
+               for e in known]
+    key = hashlib.sha1(json.dumps([req.labels, sorted(map(str, ids)), req.min_examples, req.target_precision,
+                                   models.SIGLIP_ID]).encode()).hexdigest()
+    if key in _cal_cache:
+        _cal_cache.move_to_end(key)
+        return _cal_cache[key]
+    ex = (np.array([e.embedding for e in known], np.float32) if known
+          else np.zeros((0, text.shape[1]), np.float32))
+    groups = [e.image_id if e.image_id is not None else i for i, e in enumerate(known)]
+    cal = calibrate(ex, [e.label for e in known], groups, text, req.labels, scale, min_examples=req.min_examples,
+                    target_precision=req.target_precision)
+    _cal_cache[key] = cal
+    while len(_cal_cache) > 32:
+        _cal_cache.popitem(last=False)
+    return cal
+
+
 def create_router(load_image: Callable[[ImageRef], tuple[np.ndarray, str]], get_segmenter: Callable) -> APIRouter:
     """load_image(ref) -> (RGB array, cache key); get_segmenter() -> the SAM 2 backend (for outlines)."""
     router = APIRouter(prefix="/v1", tags=["assist"])
@@ -76,11 +109,11 @@ def create_router(load_image: Callable[[ImageRef], tuple[np.ndarray, str]], get_
         image, _ = load_image(req)
         emb = _model("embedder")
         img = emb.image(image, [req.box])[0]
-        zs = zero_shot_probs(img, emb.text(req.labels), scale=emb.scale)
+        text = emb.text(req.labels)
+        zs = zero_shot_probs(img, text, scale=emb.scale)
         known = [e for e in req.exemplars if e.label in req.labels and len(e.embedding) == len(img)]
-        ex = np.array([e.embedding for e in known], np.float32) if known else np.zeros((0, len(img)), np.float32)
-        fs, have = few_shot_probs(img, ex, [e.label for e in known], req.labels)
-        probs, weight = blend(zs, fs, have, len(known))
+        cal = _calibration(req, known, text, emb.scale)
+        probs = predict(cal, img, text, emb.scale)
         order = np.argsort(-probs)
         top = req.labels[int(order[0])]
         # open-set signals for the top label: does its *name* fit at all (SigLIP sigmoid, independent of the other
@@ -95,7 +128,7 @@ def create_router(load_image: Callable[[ImageRef], tuple[np.ndarray, str]], get_
             "exemplar_sim": None if exemplar_sim is None else round(exemplar_sim, 4),
             "suggestions": [{"label": req.labels[i], "p": round(float(probs[i]), 4)} for i in order],
             "zero_shot": {lab: round(float(p), 4) for lab, p in zip(req.labels, zs, strict=True)},
-            "few_shot_weight": round(weight, 3),
+            "calibration": cal.summary(),
             "n_exemplars": len(known),
             "embedding": [round(float(v), 5) for v in img],
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),

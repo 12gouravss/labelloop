@@ -32,9 +32,10 @@ def test_suggest_uses_other_images_as_examples_and_backfills_once(client, projec
 
     seen = {}
 
-    def fake_classify(image_id, image_path, box, labels, exemplars):
-        seen["exemplars"] = exemplars
-        return {"suggestions": [{"label": "cat", "p": 0.8}, {"label": "dog", "p": 0.2}], "embedding": [1, 0]}
+    def fake_classify(image_id, image_path, box, labels, exemplars, **kw):
+        seen["exemplars"], seen["kw"] = exemplars, kw
+        return {"suggestions": [{"label": "cat", "p": 0.8}, {"label": "dog", "p": 0.2}], "embedding": [1, 0],
+                "calibration": {"auto_threshold": 0.7}}
 
     monkeypatch.setattr(ai_client, "embed", fake_embed)
     monkeypatch.setattr(ai_client, "classify", fake_classify)
@@ -43,6 +44,8 @@ def test_suggest_uses_other_images_as_examples_and_backfills_once(client, projec
     r = client.post("/api/ai/suggest", json=body).json()
     assert r["confident"] is True and "embedding" not in r
     assert sorted(e["label"] for e in seen["exemplars"]) == ["cat", "dog"] and calls["embed"] == 1
+    assert all(e["id"] and e["image_id"] == other["id"] for e in seen["exemplars"])  # for grouped self-checks
+    assert seen["kw"] == {"min_examples": 6, "target_precision": 0.9}
     client.post("/api/ai/suggest", json=body)
     assert calls["embed"] == 1  # stored, not recomputed
     # editing the geometry invalidates the stored embedding
@@ -57,9 +60,9 @@ def test_suggest_uses_other_images_as_examples_and_backfills_once(client, projec
 
 
 def test_confidence_rule():
-    assert assist.is_confident([{"p": 0.7}, {"p": 0.2}], 0.6, 0.25)
-    assert not assist.is_confident([{"p": 0.55}, {"p": 0.1}], 0.6, 0.25)  # not sure enough
-    assert not assist.is_confident([{"p": 0.62}, {"p": 0.38}], 0.6, 0.25)  # too close to the runner-up
+    assert assist.is_confident([{"p": 0.7}, {"p": 0.2}], 0.6)
+    assert not assist.is_confident([{"p": 0.55}, {"p": 0.1}], 0.6)  # below what the project's own check allows
+    assert not assist.is_confident([{"p": 0.99}], None)  # not yet proven on this project's labels
 
 
 def test_auto_annotate_skips_objects_already_annotated(client, project_with_image, monkeypatch):
@@ -128,7 +131,7 @@ def test_backfill_reaches_every_label(client, project_with_image, monkeypatch):
         return {"embeddings": [[1.0, 0.0] for _ in boxes], "model": "m1"}
 
     monkeypatch.setattr(ai_client, "embed", fake_embed)
-    monkeypatch.setattr(ai_client, "classify", lambda *a: {"suggestions": [{"label": "cat", "p": 1.0}]})
+    monkeypatch.setattr(ai_client, "classify", lambda *a, **k: {"suggestions": [{"label": "cat", "p": 1.0}]})
     monkeypatch.setattr(ai_client, "embedder_id", lambda: "m1")
     client.post("/api/ai/suggest", json={"image_id": im["id"], "box": [10, 10, 60, 50]})
     assert [150, 10, 200, 50] in embedded  # the dog got an example although cats come first and outnumber it

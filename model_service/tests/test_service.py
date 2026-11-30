@@ -77,14 +77,15 @@ def test_assist_endpoints_with_stand_in_models(monkeypatch):
         labels = ["red thing", "green thing", "blue thing"]
         r = c.post("/v1/classify", json={**ref, "box": [110, 70, 210, 170], "labels": labels}).json()
         expected = labels[int(np.argmax(colour))]
-        assert r["suggestions"][0]["label"] == expected and r["few_shot_weight"] == 0
+        assert r["suggestions"][0]["label"] == expected and r["calibration"]["reason"].startswith("learning")
         assert abs(sum(s["p"] for s in r["suggestions"]) - 1) < 1e-3 and len(r["embedding"]) == 3
         # the user's own examples can overrule the label names: say this colour is called "blue thing"
         emb = c.post("/v1/embed", json={**ref, "boxes": [[110, 70, 210, 170]]}).json()["embeddings"][0]
         other = [round(v, 3) for v in np.roll(emb, 1)]
         ex = [{"label": "blue thing", "embedding": emb}] * 30 + [{"label": "red thing", "embedding": other}] * 30
         r2 = c.post("/v1/classify", json={**ref, "box": [110, 70, 210, 170], "labels": labels, "exemplars": ex}).json()
-        assert r2["few_shot_weight"] > 0.7 and r2["suggestions"][0]["label"] == "blue thing"
+        assert r2["calibration"]["method"] in ("examples", "blend") and r2["suggestions"][0]["label"] == "blue thing"
+        assert r2["calibration"]["accuracy"]["names"] < r2["calibration"]["accuracy"][r2["calibration"]["method"]]
         # auto-annotate: duplicates suppressed, low scores dropped, each detection outlined (GrabCut here)
         d = c.post("/v1/detect", json={**ref, "labels": ["red thing"], "threshold": 0.2}).json()["detections"]
         assert len(d) == 1 and d[0]["label"] == "red thing" and len(d[0]["polygon"]) >= 3

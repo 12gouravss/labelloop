@@ -44,3 +44,10 @@ def test_domain_table_reads_app_settings():
     assert r["suggest_top1_10shot"] == 0.9 and r["auto_label_right_examples"] == 0.95 and r["missed_found"] == 0.7
     md = eval_domains.to_markdown([r])
     assert md.startswith("| domain |") and "0.95" in md
+
+
+def test_visual_threshold_is_chosen_on_the_reference():
+    ref = {"auto_annotate_visual_margin_10shot": {"0.0": {"precision": 0.1, "recall": 0.9},
+                                                  "0.05": {"precision": 0.6, "recall": 0.7},
+                                                  "0.1": {"precision": 0.9, "recall": 0.1}}}
+    assert eval_domains.pick_visual_threshold(ref, "margin") == "0.05"

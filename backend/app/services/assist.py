@@ -49,16 +49,13 @@ def exemplars(db: Session, image: Image, labels: list[str], model_id: str | None
     """Examples from *other* images of the project (an object is never its own example)."""
     anns = _candidates(db, image.project_id, labels, exclude_image=image.id)
     backfill_embeddings(db, anns, model_id)
-    return [{"label": a.class_name, "embedding": a.embedding} for a in anns
+    return [{"label": a.class_name, "embedding": a.embedding, "id": a.id, "image_id": a.image_id} for a in anns
             if a.embedding is not None and (model_id is None or a.embedding_model == model_id)]
 
 
-def is_confident(suggestions: list[dict[str, Any]], min_p: float, min_margin: float) -> bool:
-    if not suggestions:
-        return False
-    top = suggestions[0]["p"]
-    second = suggestions[1]["p"] if len(suggestions) > 1 else 0.0
-    return top >= min_p and top - second >= min_margin
+def is_confident(suggestions: list[dict[str, Any]], auto_threshold: float | None) -> bool:
+    """Set the label automatically only where the AI has proven itself on this project's own labels."""
+    return bool(suggestions) and auto_threshold is not None and suggestions[0]["p"] >= auto_threshold
 
 
 def boxes_of(anns: list[Annotation]) -> list[list[float]]:

@@ -105,6 +105,59 @@ def suggestion_eval(emb: np.ndarray, y: list[str], groups: list[int], text: np.n
     return out, raw
 
 
+def calibrated_eval(emb: np.ndarray, y: list[str], groups: list[int], text: np.ndarray, labels: list[str],
+                    scale: float, shots: list[int], seed: int, target_precision: float = 0.9,
+                    min_examples: int = 6, emb_examples: np.ndarray | None = None) -> dict:
+    """The app's label suggestion as it works now: per project, the AI checks itself on the user's labelled objects
+    (grouped cross-validation) and picks names / examples / both. Here, for every image, the 'project' holds K
+    labelled objects per label from *other* images; the image's objects are then named. Also reports how often a
+    label would be set automatically and how often that automatic label is right.
+    emb: SigLIP features (label names); emb_examples: features for learning from examples (default: emb)."""
+    from model_service.app.assist.calibration import calibrate, predict
+
+    ex_feat = emb if emb_examples is None else emb_examples
+    rng = random.Random(seed)
+    yi = np.array([labels.index(v) for v in y])
+    g = np.array(groups)
+    by_label = defaultdict(list)
+    for i, v in enumerate(y):
+        by_label[v].append(i)
+    out = {}
+    for k in shots:
+        if k == 0:
+            continue
+        right = auto = auto_right = 0
+        methods: dict[str, int] = defaultdict(int)
+        est, real = [], []
+        for img in sorted(set(groups)):
+            q = np.where(g == img)[0]
+            ex_idx = []
+            for lab in labels:
+                pool = [j for j in by_label[lab] if g[j] != img]
+                ex_idx += rng.sample(pool, min(k, len(pool)))
+            cal = calibrate(ex_feat[ex_idx], [y[j] for j in ex_idx], [groups[j] for j in ex_idx], text, labels, scale,
+                            min_examples=min_examples, target_precision=target_precision, ex_name_emb=emb[ex_idx])
+            methods[cal.method if cal.accuracy else "learning"] += len(q)
+            for i in q:
+                p = predict(cal, ex_feat[i], text, scale, img_name_emb=emb[i])
+                ok = int(p.argmax() == yi[i])
+                right += ok
+                if cal.auto_threshold is not None and p.max() >= cal.auto_threshold:
+                    auto += 1
+                    auto_right += ok
+                if cal.accuracy:
+                    est.append(cal.accuracy[cal.method])
+                    real.append(ok)
+        n = max(len(y), 1)
+        out[f"shots_{k}"] = {
+            "top1": round(right / n, 4), "auto_used": round(auto / n, 4),
+            "auto_right": round(auto_right / auto, 4) if auto else None,
+            "methods": {m: round(c / n, 3) for m, c in methods.items()},
+            "own_check_estimate": round(float(np.mean(est)), 4) if est else None,
+            "own_check_actual": round(float(np.mean(real)), 4) if real else None}
+    return out
+
+
 def confidence_table(rows: list, p_levels=(0.4, 0.5, 0.6, 0.7, 0.8), margins=(0.0, 0.15, 0.25)) -> list[dict]:
     """For the app's rule (top p >= P and lead over #2 >= M): how often a label is used automatically (coverage) and
     how often that automatic label is right (precision)."""
@@ -234,6 +287,61 @@ def missed_eval(objects: list[dict], gts: list[dict], hide_frac: float, rng: ran
 
 
 # ------------------------------------------------------------------------------------------- run
+def _det_summary(stats: dict) -> dict:
+    return {str(t): {**dict(s), "precision": round(s["tp"] / max(s["tp"] + s["fp"], 1), 4),
+                     "recall": round(s["tp"] / max(s["n_gt"], 1), 4),
+                     "located_recall": round(s["located"] / max(s["n_gt"], 1), 4)} for t, s in stats.items()}
+
+
+def visual_eval(args, ids, imgs, per_image, labels, detector, owl_examples, owl_background, hide_seeds,
+                visual_shots) -> dict:
+    """Auto-annotate and missed-object check when the detector is given *visual examples*: K labelled objects per
+    label from other images (as a project would have after labelling a few images), instead of the label names.
+    Two scorings: cosine similarity to the closest example ("cos"), and the margin over the closest region of the
+    user's background, i.e. unlabelled parts of the labelled images ("margin"). Same images and forgotten objects as
+    the text version."""
+    from model_service.app.assist.models import Detector
+
+    rng = random.Random(args.seed + 1)
+    by_label = defaultdict(list)
+    for j, (_img, lab, _) in enumerate(owl_examples):
+        by_label[lab].append(j)
+    modes = {"cos": args.visual_cos_thresholds, "margin": args.visual_margin_thresholds}
+    out = {}
+    for k in visual_shots:
+        det = {m: {t: defaultdict(int) for t in ts} for m, ts in modes.items()}
+        miss = {m: {t: defaultdict(int) for t in ts} for m, ts in modes.items()}
+        for iid in ids:
+            image = np.asarray(Image.open(Path(args.images) / imgs[iid]["file_name"]).convert("RGB"))
+            h, w = image.shape[:2]
+            gts = per_image[iid]
+            chosen = []
+            for lab in labels:
+                pool = [j for j in by_label[lab] if owl_examples[j][0] != iid]
+                chosen += rng.sample(pool, min(k, len(pool)))
+            ex = np.array([owl_examples[j][2] for j in chosen]).reshape(len(chosen), -1)
+            ex_lab = [owl_examples[j][1] for j in chosen]
+            bg_imgs = sorted({owl_examples[j][0] for j in chosen})
+            bg = np.concatenate([owl_background[i] for i in bg_imgs]) if bg_imgs else None
+            vp = detector.visual_pass(image)
+            scores = {"cos": detector.visual_scores(vp, ex, ex_lab, labels),
+                      "margin": detector.visual_scores(vp, ex, ex_lab, labels, background=bg)}
+            for mode, ts in modes.items():
+                res = {"boxes": vp["boxes"], "scores": scores[mode]}
+                for t in ts:
+                    m = match_dets(Detector.detections(res, labels, t, 100), gts)
+                    for key, v in m.items():
+                        det[mode][t][key] += v
+                    m = missed_eval(Detector.objects(res, t, 20, labels=labels), gts, args.hide_frac,
+                                    random.Random(hide_seeds[iid]), w, h)
+                    for key, v in m.items():
+                        miss[mode][t][key] += v
+        for mode in modes:
+            out[f"auto_annotate_visual_{mode}_{k}shot"] = _det_summary(det[mode])
+            out[f"missed_check_visual_{mode}_{k}shot"] = _missed_summary(miss[mode], len(ids))
+    return out
+
+
 def _missed_summary(stats: dict, n_images: int) -> dict:
     return {str(t): {**dict(s), "recall": round(s["found"] / max(s["hidden"], 1), 4),
                      "false_flags_per_image": round(s["false_flags"] / max(n_images, 1), 3)}
@@ -242,7 +350,7 @@ def _missed_summary(stats: dict, n_images: int) -> dict:
 
 def run(args, loaded_models: tuple | None = None) -> dict:
     """loaded_models: (embedder, detector) to reuse across datasets (eval/eval_domains.py)."""
-    from model_service.app.assist.models import Detector, Embedder
+    from model_service.app.assist.models import Detector, Embedder, ImageBackbone
 
     imgs, per_image, labels = load(Path(args.coco), args.min_area)
     ids = [i for i in split_images(per_image.keys(), args.split, args.dev_frac, args.seed) if per_image[i]]
@@ -254,12 +362,17 @@ def run(args, loaded_models: tuple | None = None) -> dict:
 
     t0 = time.perf_counter()
     if loaded_models:
-        embedder, detector = loaded_models
+        embedder, detector = loaded_models[0], loaded_models[1]
     else:
         embedder = Embedder(args.embedder) if args.embedder else Embedder()
         detector = Detector(args.detector) if args.detector else Detector()
     load_s = time.perf_counter() - t0
     text = embedder.text(labels)
+    backbone = None
+    if getattr(args, "example_backbone", None):
+        backbone = loaded_models[2] if loaded_models and len(loaded_models) > 2 else None
+        backbone = backbone or ImageBackbone(args.example_backbone)
+    emb_bb = []
 
     emb, y, groups, sizes = [], [], [], []
     det_stats = {t: defaultdict(int) for t in args.det_thresholds}
@@ -267,6 +380,9 @@ def run(args, loaded_models: tuple | None = None) -> dict:
     miss_lab_stats = {t: defaultdict(int) for t in args.missed_label_thresholds}
     t_embed = t_detect = 0.0
     rng = random.Random(args.seed)
+    visual_shots = list(getattr(args, "visual_shots", None) or [])
+    owl_examples: list[tuple[int, str, np.ndarray]] = []  # (image, label, detector embedding) per scored object
+    owl_background, hide_seeds = {}, {}
     for n, iid in enumerate(ids, 1):
         info = imgs[iid]
         image = np.asarray(Image.open(Path(args.images) / info["file_name"]).convert("RGB"))
@@ -277,6 +393,8 @@ def run(args, loaded_models: tuple | None = None) -> dict:
             t = time.perf_counter()
             for i in range(0, len(ev), 32):
                 emb.append(embedder.image(image, [g["box"] for g in ev[i:i + 32]]))
+                if backbone is not None:
+                    emb_bb.append(backbone.image(image, [g["box"] for g in ev[i:i + 32]]))
             t_embed += time.perf_counter() - t
             y += [g["label"] for g in ev]
             groups += [iid] * len(ev)
@@ -288,7 +406,12 @@ def run(args, loaded_models: tuple | None = None) -> dict:
             m = match_dets(Detector.detections(res, labels, thr, 100), gts)
             for k, v in m.items():
                 det_stats[thr][k] += v
-        hide_seed = rng.random()  # same forgotten objects for both versions of the check
+        hide_seed = rng.random()  # same forgotten objects for every version of the check
+        if visual_shots:
+            vp = detector.visual_pass(image)
+            owl_examples += [(iid, g["label"], Detector.example_embedding(vp, g["box"])) for g in ev]
+            owl_background[iid] = Detector.background_embeddings(vp, [g["box"] for g in gts])
+            hide_seeds[iid] = hide_seed
         for thr in args.obj_thresholds:
             m = missed_eval(Detector.objects(res, thr, 20), gts, args.hide_frac, random.Random(hide_seed), w, h)
             for k, v in m.items():
@@ -301,6 +424,9 @@ def run(args, loaded_models: tuple | None = None) -> dict:
         if n % 10 == 0:
             print(f"  {n}/{len(ids)} images")
     emb = np.concatenate(emb) if emb else np.zeros((0, text.shape[1]))
+    emb_examples = np.concatenate(emb_bb) if emb_bb else None
+    visual = visual_eval(args, ids, imgs, per_image, labels, detector, owl_examples, owl_background, hide_seeds,
+                         visual_shots) if visual_shots else {}
 
     sugg, raw = suggestion_eval(emb, y, groups, text, labels, embedder.scale, args.shots, args.seed)
     small = np.array(sizes) < 32 ** 2
@@ -317,6 +443,9 @@ def run(args, loaded_models: tuple | None = None) -> dict:
         "models": {"embedder": embedder.model_id, "detector": detector.model_id, "device": embedder.device,
                    "load_s": round(load_s, 1)},
         "suggestion": sugg,
+        "suggestion_calibrated": calibrated_eval(emb, y, groups, text, labels, embedder.scale, args.shots, args.seed,
+                                                 emb_examples=emb_examples),
+        "example_backbone": backbone.model_id if backbone is not None else embedder.model_id,
         "suggestion_by_size": by_size,
         "confidence_rule_zero_shot": confidence_table(raw[0]) if 0 in raw else None,
         f"confidence_rule_{k_conf}_shot": confidence_table(raw[k_conf]),
@@ -329,6 +458,7 @@ def run(args, loaded_models: tuple | None = None) -> dict:
             for t, s in det_stats.items()},
         "missed_check_objectness": _missed_summary(miss_stats, len(ids)),
         "missed_check_labels": _missed_summary(miss_lab_stats, len(ids)),
+        **visual,
         "latency_ms": {"embed_per_object": round(1000 * t_embed / max(len(y), 1), 1),
                        "detect_per_image": round(1000 * t_detect / max(len(ids), 1), 1)},
     }
@@ -360,8 +490,17 @@ def main() -> None:
     ap.add_argument("--embedder", help="HF id (default google/siglip-base-patch16-224)")
     ap.add_argument("--detector", help="HF id (default google/owlv2-base-patch16-ensemble)")
     ap.add_argument("--out", default="results/assist")
+    ap.add_argument("--example-backbone", help="image model for learning from examples, e.g. facebook/dinov2-base")
+    add_visual_args(ap)
     add_app_args(ap)
     print(json.dumps(run(ap.parse_args()), indent=2))
+
+
+def add_visual_args(ap: argparse.ArgumentParser) -> None:
+    ap.add_argument("--visual-shots", type=int, nargs="*", default=[],
+                    help="evaluate the detector with K visual examples per label, e.g. 1 5 10")
+    ap.add_argument("--visual-cos-thresholds", type=float, nargs="+", default=[0.7, 0.8, 0.9])
+    ap.add_argument("--visual-margin-thresholds", type=float, nargs="+", default=[0.0, 0.03, 0.06, 0.1, 0.15])
 
 
 def add_app_args(ap: argparse.ArgumentParser) -> None:

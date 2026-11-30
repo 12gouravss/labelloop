@@ -7,10 +7,10 @@ from sqlalchemy.orm import Session
 from ..config import (
     MISSED_MODE,
     MISSED_THRESHOLD,
-    SUGGEST_CONFIDENT_MARGIN,
-    SUGGEST_CONFIDENT_P,
+    SUGGEST_MIN_EXAMPLES,
     SUGGEST_MIN_EXEMPLAR_SIM,
     SUGGEST_MIN_MATCH,
+    SUGGEST_TARGET_PRECISION,
 )
 from ..db import get_db
 from ..models import Annotation, Image
@@ -68,13 +68,14 @@ def suggest(req: SuggestRequest, db: Session = Depends(get_db)) -> dict[str, Any
     labels = _labels(image)
     try:
         ex = assist.exemplars(db, image, labels, ai_client.embedder_id())
-        res = ai_client.classify(image.id, image.stored_path, req.box, labels, ex)
+        res = ai_client.classify(image.id, image.stored_path, req.box, labels, ex,
+                                 min_examples=SUGGEST_MIN_EXAMPLES, target_precision=SUGGEST_TARGET_PRECISION)
     except ai_client.ModelServiceError as exc:
         raise HTTPException(exc.status_code, str(exc)) from exc
     res.pop("embedding", None)
     res["maybe_new_label"] = assist.maybe_new_label(res, SUGGEST_MIN_MATCH, SUGGEST_MIN_EXEMPLAR_SIM)
-    res["confident"] = not res["maybe_new_label"] and assist.is_confident(
-        res["suggestions"], SUGGEST_CONFIDENT_P, SUGGEST_CONFIDENT_MARGIN)
+    auto = (res.get("calibration") or {}).get("auto_threshold")
+    res["confident"] = not res["maybe_new_label"] and assist.is_confident(res["suggestions"], auto)
     return res
 
 

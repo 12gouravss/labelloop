@@ -34,6 +34,17 @@ interface Props {
   missed?: MissedObject[] // possibly unlabelled objects (missed-object check)
 }
 
+const METHOD_TEXT: Record<string, string> = { names: 'label names', examples: 'your labelled objects', blend: 'names + your labels' }
+
+// what the AI relies on in this project and how often it was right on the user's own labels
+const trackRecord = (s: SuggestResult) => {
+  const c = s.calibration
+  if (!c) return 'from the label names only'
+  const acc = c.accuracy?.[c.method]
+  const head = acc != null ? `Right ${Math.round(acc * 100)}% of the time on your labels, using ${METHOD_TEXT[c.method]}. ` : ''
+  return head + (c.auto_threshold != null ? 'Sets the label by itself when sure.' : c.reason)
+}
+
 const toXyxy = (b: number[]) => [b[0], b[1], b[0] + b[2], b[1] + b[3]]
 const boxIou = (a: number[], b: number[]) => {
   const iw = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]))
@@ -221,7 +232,9 @@ export default function Canvas(p: Props) {
         if (r.confident && top) setObjClass((c) => (c?.by === 'user' ? c : { label: top.label, by: 'ai' }))
         else setObjClass((c) => (c?.by === 'user' ? c : null))
         track('suggest_shown', ctx(), {
-          top: top?.label, p: top?.p, confident: r.confident, n_exemplars: r.n_exemplars, few_shot_weight: r.few_shot_weight,
+          top: top?.label, p: top?.p, confident: r.confident, n_exemplars: r.n_exemplars,
+          method: r.calibration?.method ?? null, own_accuracy: r.calibration?.accuracy?.[r.calibration.method] ?? null,
+          auto_threshold: r.calibration?.auto_threshold ?? null,
           maybe_new_label: r.maybe_new_label ?? null, label_match: r.label_match ?? null, exemplar_sim: r.exemplar_sim ?? null,
         })
       } catch {
@@ -558,7 +571,7 @@ export default function Canvas(p: Props) {
                 {objClass?.by === 'ai' ? ' (AI)' : objClass?.by === 'user' ? ' (you)' : ''}
               </span>
               {suggest ? (
-                <span className="chips" title={suggest.n_exemplars ? `uses ${suggest.n_exemplars} of your labelled objects` : 'from the label names only'}>
+                <span className="chips" title={trackRecord(suggest)}>
                   {suggest.maybe_new_label ? <em className="newlabel">none of your labels fits well – new label?</em> : null}
                   {suggest.maybe_new_label ? 'closest:' : suggest.confident ? 'AI thinks:' : 'AI unsure:'}
                   {suggest.suggestions.slice(0, 3).map((s) => (
@@ -575,6 +588,13 @@ export default function Canvas(p: Props) {
                 </span>
               ) : (
                 <span className="chips muted">AI is naming it…</span>
+              )}
+              {suggest?.calibration && (
+                <span className="track">
+                  {suggest.calibration.accuracy?.[suggest.calibration.method] != null
+                    ? `AI on your labels: ${Math.round(suggest.calibration.accuracy[suggest.calibration.method] * 100)}%`
+                    : 'AI learning from your labels'}
+                </span>
               )}
             </div>
           )}

@@ -80,3 +80,4 @@ details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; margin-
 .auto .row { display: flex; gap: 6px; }
 .auto .row button { flex: 1; }
 .hint .newlabel { color: #ffd600; font-style: normal; font-weight: 600; }
+.hint .track { font-size: 12px; opacity: 0.85; border-left: 1px solid #888; padding-left: 8px; }

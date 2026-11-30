@@ -64,8 +64,13 @@ export interface Suggestion {
 export interface SuggestResult {
   suggestions: Suggestion[]
   confident: boolean // safe to use without asking (high probability and a clear lead)
-  few_shot_weight: number // how much the project's own examples counted (0 = label names only)
   n_exemplars: number
+  calibration?: {
+    method: 'names' | 'examples' | 'blend' // what the AI relies on in this project
+    accuracy: Record<string, number> // checked on the project's own labels
+    auto_threshold: number | null // null: never sets a label by itself (yet)
+    reason: string
+  }
   maybe_new_label?: boolean // no existing label fits well: perhaps add a new one
   label_match?: number | null
   exemplar_sim?: number | null

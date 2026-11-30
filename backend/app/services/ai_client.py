@@ -47,8 +47,9 @@ def embed(image_id: int, image_path: str, boxes: list[list[float]]) -> dict[str,
 
 
 def classify(image_id: int, image_path: str, box: list[float], labels: list[str],
-             exemplars: list[dict[str, Any]]) -> dict[str, Any]:
-    body = {"image_id": image_id, "image_path": image_path, "box": box, "labels": labels, "exemplars": exemplars}
+             exemplars: list[dict[str, Any]], min_examples: int = 6, target_precision: float = 0.9) -> dict[str, Any]:
+    body = {"image_id": image_id, "image_path": image_path, "box": box, "labels": labels, "exemplars": exemplars,
+            "min_examples": min_examples, "target_precision": target_precision}
     return _request("POST", "/v1/classify", json=body)
 
 

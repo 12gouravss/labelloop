@@ -13,8 +13,10 @@ MODEL_SERVICE_TIMEOUT_S = float(os.environ.get("MODEL_SERVICE_TIMEOUT_S", "120")
 CORS_ORIGINS = [o for o in os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",") if o]
 
 # Label assistance (class suggestion, auto-annotate, missed-object check)
-SUGGEST_CONFIDENT_P = float(os.environ.get("SUGGEST_CONFIDENT_P", "0.7"))  # pre-select only above this...
-SUGGEST_CONFIDENT_MARGIN = float(os.environ.get("SUGGEST_CONFIDENT_MARGIN", "0.25"))  # ...and this lead over #2
+# A label is set automatically only where the AI was right at least this often on the project's own labels
+# (cross-validated in the model service; lower 90 % confidence bound), and only after this many labelled objects.
+SUGGEST_TARGET_PRECISION = float(os.environ.get("SUGGEST_TARGET_PRECISION", "0.9"))
+SUGGEST_MIN_EXAMPLES = int(os.environ.get("SUGGEST_MIN_EXAMPLES", "6"))
 EXEMPLARS_PER_LABEL = int(os.environ.get("EXEMPLARS_PER_LABEL", "40"))  # most recent confirmed objects per label
 EMBED_BACKFILL_PER_REQUEST = int(os.environ.get("EMBED_BACKFILL_PER_REQUEST", "48"))
 # Open-set guard: a suggestion is not used automatically when the top label's name fits poorly (SigLIP sigmoid below
