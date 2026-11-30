@@ -40,7 +40,8 @@ def _class_index(project: Project) -> dict[str, int]:
 
 
 def _annotated_images(images: list[Image], only_done: bool) -> list[Image]:
-    return [im for im in images if (im.status == "done" or not only_done)]
+    """Images that have at least one annotation; with only_done, also only the ones marked as done."""
+    return [im for im in images if im.annotations and (im.status == "done" or not only_done)]
 
 
 def _write_images(zf: zipfile.ZipFile, images: list[Image]) -> None:

@@ -83,8 +83,17 @@ def test_export_yolo_is_normalised(client, project_with_image):
     assert len(seg.read("labels/a_b.txt").decode().split()) == 1 + 8
 
 
+def test_export_leaves_out_images_without_annotations(client, project_with_image):
+    p, im = project_with_image
+    r = client.get(f"/api/projects/{p['id']}/export?format=coco")
+    zf = zipfile.ZipFile(io.BytesIO(r.content))
+    assert json.loads(zf.read("annotations.json"))["images"] == []
+    assert not [n for n in zf.namelist() if n.startswith("images/")]
+
+
 def test_export_only_done(client, project_with_image):
     p, im = project_with_image
+    client.post(f"/api/images/{im['id']}/annotations", json={"class_name": "cat", "bbox": BBOX, "polygon": SQUARE})
     r = client.get(f"/api/projects/{p['id']}/export?format=coco&only_done=true")
     assert json.loads(zipfile.ZipFile(io.BytesIO(r.content)).read("annotations.json"))["images"] == []
     client.put(f"/api/images/{im['id']}/status", json={"status": "done"})
