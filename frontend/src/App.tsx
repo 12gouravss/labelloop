@@ -3,8 +3,16 @@ import { api } from './api'
 import Canvas, { colorOf } from './Canvas'
 import Insights from './Insights'
 import LabelEditor from './LabelEditor'
+import { ExportPage, HelpPage, ProjectsPage, SiteFooter } from './Pages'
 import { flush, track } from './telemetry'
 import type { Annotation, AnnotationIn, ImageRec, MissedObject, Mode, Project, Proposal, Tool } from './types'
+
+type View = 'projects' | 'annotate' | 'insights' | 'export' | 'help'
+const VIEWS: View[] = ['projects', 'annotate', 'insights', 'export', 'help']
+const viewFromHash = (): View => {
+  const v = window.location.hash.replace(/^#\/?/, '') as View
+  return VIEWS.includes(v) ? v : 'projects'
+}
 
 export default function App() {
   const [projects, setProjects] = useState<Project[]>([])
@@ -19,9 +27,7 @@ export default function App() {
   const [info, setInfo] = useState('')
   const [pending, setPending] = useState(false) // an AI outline or polygon on screen that is not saved yet
   const [ai, setAi] = useState<string>('checking…')
-  const [newName, setNewName] = useState('')
-  const [newClasses, setNewClasses] = useState('')
-  const [onlyDone, setOnlyDone] = useState(false)
+  const [view, setView] = useState<View>(viewFromHash)
   // auto-annotate proposals and the missed-object check, both per image
   const [proposals, setProposals] = useState<Proposal[]>([])
   const [focusedProposal, setFocusedProposal] = useState<number | null>(null)
@@ -30,7 +36,6 @@ export default function App() {
   const [missed, setMissed] = useState<MissedObject[]>([])
   const [missedShownFor, setMissedShownFor] = useState<number | null>(null)
   const [checkMissed, setCheckMissed] = useState(true)
-  const [showInsights, setShowInsights] = useState(false)
 
   const image = useMemo(() => images.find((i) => i.id === imageId) ?? null, [images, imageId])
   const fail = (e: unknown) => setInfo(`Error: ${(e as Error).message}`)
@@ -47,6 +52,21 @@ export default function App() {
       })
       .catch((e: Error) => setAi(`unreachable (${e.message})`))
   }, [])
+
+  // pages live in the URL (#/projects, #/annotate, ...) so the browser's back and forward buttons work
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  const go = (v: View) => {
+    if (v === view) return
+    if (view === 'annotate' && pending) {
+      return setInfo('⚠ Unsaved outline: press Enter to keep it or Esc to discard it before leaving this page.')
+    }
+    window.location.hash = `/${v}`
+  }
 
   const loadImages = useCallback(async (pid: number) => {
     const list = await api.images(pid)
@@ -72,20 +92,6 @@ export default function App() {
   }, [imageId])
 
   const refreshCounts = async () => project && (await loadImages(project.id))
-
-  const createProject = async () => {
-    const classes = newClasses.split(',').map((c) => c.trim()).filter(Boolean)
-    if (!newName.trim()) return setInfo('Give the project a name (labels can be added now or later)')
-    try {
-      const p = await api.createProject(newName.trim(), classes)
-      setProjects((v) => [...v, p])
-      setNewName('')
-      setNewClasses('')
-      await openProject(p)
-    } catch (e) {
-      fail(e)
-    }
-  }
 
   const upload = async (files: FileList | null) => {
     if (!project || !files?.length) return
@@ -272,36 +278,83 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
-        <div className="brand">
+      <nav className="topnav" aria-label="Main">
+        <a className="brand" href="#/projects" onClick={(e) => { e.preventDefault(); go('projects') }}>
           <span className="logo">LL</span>
-          <div>
-            <h1>LabelLoop</h1>
+          <span>
+            <span className="brand-name">LabelLoop</span>
             <span className="tagline">Image annotation</span>
-          </div>
-        </div>
-        <div className="seg" role="group" aria-label="Annotation mode">
-          <button className={mode === 'assisted' ? 'on' : ''} onClick={() => switchMode('assisted')}>AI-assisted</button>
-          <button className={mode === 'manual' ? 'on' : ''} onClick={() => switchMode('manual')}>Manual</button>
-        </div>
-        <span className={`status-pill ${aiState}`} title="Model service status">
-          <span className="led" /> Model: {ai}
-        </span>
+          </span>
+        </a>
+        <ol className="flow">
+          {([
+            ['projects', 'Projects', `${projects.length}`, 'All projects and new ones'],
+            ['annotate', 'Annotate', project ? `${done}/${images.length}` : '', 'Label the images of the open project'],
+            ['insights', 'Insights', '', 'How much time the AI saved in this project'],
+            ['export', 'Export', '', 'Download COCO or YOLO with the images'],
+          ] as [View, string, string, string][]).map(([v, label, badge, tip]) => (
+            <li key={v}>
+              <a href={`#/${v}`} className={view === v ? 'on' : ''} aria-current={view === v ? 'page' : undefined}
+                data-tip={tip} onClick={(e) => { e.preventDefault(); go(v) }}>
+                {label}{badge && <span className="badge">{badge}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a href="#/help" className={`help-link${view === 'help' ? ' on' : ''}`} onClick={(e) => { e.preventDefault(); go('help') }}>Help</a>
         <span className="spacer" />
-        {project && (
-          <button className="insights-btn" onClick={() => setShowInsights(true)}>Project insights</button>
-        )}
-        {project && (
-          <div className="export">
-            <label className="chk light"><input type="checkbox" checked={onlyDone} onChange={(e) => setOnlyDone(e.target.checked)} /> Only finished images</label>
-            <span className="export-label">Export</span>
-            {(['coco', 'yolo', 'yolo-seg'] as const).map((f) => (
-              <a key={f} className="btn" href={api.exportUrl(project.id, f, onlyDone)} download>{f.toUpperCase()}</a>
-            ))}
+        {view === 'annotate' && (
+          <div className="seg" role="group" aria-label="Annotation mode">
+            <button className={mode === 'assisted' ? 'on' : ''} onClick={() => switchMode('assisted')}
+              data-tip="The AI outlines objects and suggests labels">AI-assisted</button>
+            <button className={mode === 'manual' ? 'on' : ''} onClick={() => switchMode('manual')}
+              data-tip="Draw everything by hand (the baseline)">Manual</button>
           </div>
         )}
-      </header>
+        <span className={`status-pill ${aiState}`}
+          data-tip={aiState === 'ok' ? 'The AI models are ready' : `The AI is not available: ${ai}. Start the model service and reload.`}>
+          <span className="led" /> {aiState === 'ok' ? ai : aiState === 'wait' ? 'Model: checking…' : 'Model: unreachable'}
+        </span>
+      </nav>
 
+      {view === 'projects' && (
+        <ProjectsPage
+          projects={projects}
+          currentId={project?.id ?? null}
+          onOpen={(p) => { void openProject(p); go('annotate') }}
+          onCreated={(p) => { setProjects((v) => [...v, p]); void openProject(p); go('annotate') }}
+          onDeleted={(id) => {
+            setProjects((v) => v.filter((x) => x.id !== id))
+            if (project?.id === id) { setProject(null); setImages([]); setImageId(null) }
+            setInfo('Project deleted')
+          }}
+          onError={fail}
+        />
+      )}
+      {view === 'help' && <HelpPage />}
+      {(view === 'insights' || view === 'export') && !project && (
+        <div className="page">
+          <div className="page-head">
+            <h1>No project open</h1>
+            <p>Open a project first, then come back here.</p>
+          </div>
+          <button className="full narrow" onClick={() => go('projects')}>Go to Projects</button>
+        </div>
+      )}
+      {view === 'insights' && project && (
+        <div className="page">
+          <div className="page-head">
+            <h1>Insights for {project.name}</h1>
+            <p>Measured from your own work in this project. Pauses longer than 30 seconds are not counted.</p>
+          </div>
+          <Insights project={project} page key={`${project.id}-${done}-${images.length}`} />
+          <SiteFooter />
+        </div>
+      )}
+      {view === 'export' && project && <ExportPage project={project} images={images} />}
+
+      {view === 'annotate' && (
+      <div className="workspace">
       <aside className="left">
         <section className="card">
           <h2>Project</h2>
@@ -309,12 +362,7 @@ export default function App() {
             <option value="" disabled>Select a project…</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <details>
-            <summary>New project</summary>
-            <input placeholder="Project name" value={newName} onChange={(e) => setNewName(e.target.value)} />
-            <input placeholder="Labels, comma separated" value={newClasses} onChange={(e) => setNewClasses(e.target.value)} />
-            <button className="full" onClick={createProject}>Create project</button>
-          </details>
+          <button className="linkish" onClick={() => go('projects')}>All projects and new project</button>
           {project && (
             <div className="stats">
               <div><b>{images.length}</b><span>images</span></div>
@@ -375,7 +423,8 @@ export default function App() {
           <div className="empty">
             <div>
               <b>{project ? 'No images yet' : 'No project selected'}</b>
-              <span>{project ? 'Upload images in the left column to start.' : 'Create a project or select one in the left column.'}</span>
+              <span>{project ? 'Upload images in the left column to start.' : 'Open a project, or create one, on the Projects page.'}</span>
+              {!project && <button className="full narrow" onClick={() => go('projects')}>Go to Projects</button>}
             </div>
           </div>
         )}
@@ -387,12 +436,13 @@ export default function App() {
           <h2>Tools</h2>
           <div className="tools">
             {([
-              ['select', 'V', 'Select'],
-              ['sam', 'S', 'AI click'],
-              ['box', 'B', mode === 'assisted' ? 'AI box' : 'Box'],
-              ['polygon', 'P', 'Polygon'],
-            ] as [Tool, string, string][]).map(([t, k, label]) => (
-              <button key={t} className={tool === t ? 'on' : ''} disabled={t === 'sam' && mode === 'manual'} onClick={() => setTool(t)}>
+              ['select', 'V', 'Select', 'Select a shape to move its points or change its label'],
+              ['sam', 'S', 'AI click', 'Click on an object and the AI outlines it'],
+              ['box', 'B', mode === 'assisted' ? 'AI box' : 'Box', mode === 'assisted' ? 'Drag a box around an object and the AI outlines it' : 'Draw a box by hand'],
+              ['polygon', 'P', 'Polygon', 'Click around the object point by point'],
+            ] as [Tool, string, string, string][]).map(([t, k, label, tip]) => (
+              <button key={t} className={tool === t ? 'on' : ''} disabled={t === 'sam' && mode === 'manual'} onClick={() => setTool(t)}
+                data-tip={tip}>
                 {label} <kbd>{k}</kbd>
               </button>
             ))}
@@ -469,7 +519,8 @@ export default function App() {
               </li>
             ))}
           </ul>
-          <button className="primary" disabled={!image} onClick={markDoneAndNext}>Mark done &amp; next image</button>
+          <button className="primary" disabled={!image} onClick={markDoneAndNext}
+            data-tip="Saves this image as finished and opens the next one">Mark done &amp; next image</button>
           {mode === 'assisted' && (
             <label className="chk">
               <input type="checkbox" checked={checkMissed} onChange={(e) => setCheckMissed(e.target.checked)} /> Check for missed objects first
@@ -488,7 +539,8 @@ export default function App() {
           </p>
         </details>
       </aside>
-      {showInsights && project && <Insights project={project} onClose={() => setShowInsights(false)} />}
+      </div>
+      )}
     </div>
   )
 }

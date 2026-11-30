@@ -27,3 +27,5 @@ data_eval/study/*
 .step2b_incoming/
 .step2b_backup/
 demo_images/
+# Office lock files
+~$*

@@ -35,6 +35,7 @@ forked or wrapped. Full report: [`report/LabelLoop_Report.docx`](report/LabelLoo
 | Auto-annotate (COCO) | finds 81 % of objects, 68 % of proposals correct |
 | Missed-object check (COCO) | finds 78 % of forgotten objects, under 1 false flag per image |
 | Six other domains (MRI, microscopy, documents, thermal, satellite, electronics) | strong where label names describe the look; weak where they do not – documented, with the fixes and rejected alternatives |
+| Learning curve (0 → 40 labelled objects per label) | stomata 31 → 62 %, MRI 27 → 49 %, clouds 26 → 47 %; on COCO the AI labels 87–98 % by itself from 5 per label |
 | Annotated dataset (stomata) | 33 s and 4.3 actions per object; AI label suggestions right for 6 of the first 10 objects, all of the last 10 |
 
 ## Quick start
@@ -121,6 +122,7 @@ All scripts run from the repository root in a Python 3.10+ environment with the 
 | Outline benchmark, GrabCut | same command with `--backend grabcut --out results/grabcut_box` | `summary.json` |
 | Difference with confidence interval | `PYTHONPATH=. python -m eval.compare_runs results/grabcut_box results/sam2_box` | printed table |
 | User study | `PYTHONPATH=. python -m eval.study analyze --events events.json --images-json images.json --export annotations.json` (exports from the app, see `docs/USER_STUDY.md`) | printed table |
+| Learning curve | `PYTHONPATH=. python -m eval.learning_curve --out results/learning_curve` | `learning_curve.json` |
 | Label assistance, COCO | `python -m eval.eval_assist --coco data_eval/coco_subset/instances_subset.json --images data_eval/coco_subset/images --split dev --out results/assist_coco_dev` | `summary.json` |
 | Six other domains | `python -m eval.prepare_rf100` then `python -m eval.eval_domains --root data_eval/rf100 --out results/assist_domains --reference results/assist_coco_dev` | `domains.md` |
 

@@ -1,0 +1,50 @@
+dataset,k_per_label,top1,auto_used,auto_right,method
+COCO (dev),0,0.9175,0.0,,
+COCO (dev),1,0.9175,0.0,,learning
+COCO (dev),2,0.9175,0.0,,blend
+COCO (dev),5,0.9175,0.866,0.9405,blend
+COCO (dev),10,0.9175,0.9794,0.9158,blend
+COCO (dev),20,0.8969,0.9691,0.9149,examples
+COCO (dev),40,0.9175,0.9794,0.9368,examples
+brain-tumor-m2pbp,0,0.2712,0.0,,
+brain-tumor-m2pbp,1,0.2712,0.0,,learning
+brain-tumor-m2pbp,2,0.2797,0.0,,blend
+brain-tumor-m2pbp,5,0.339,0.0,,blend
+brain-tumor-m2pbp,10,0.4322,0.0,,examples
+brain-tumor-m2pbp,20,0.4492,0.0,,examples
+brain-tumor-m2pbp,40,0.4915,0.0,,examples
+stomata-cells,0,0.3066,0.0,,
+stomata-cells,1,0.3066,0.0,,learning
+stomata-cells,2,0.3066,0.0,,learning
+stomata-cells,5,0.4126,0.0,,blend
+stomata-cells,10,0.4298,0.0,,blend
+stomata-cells,20,0.5415,0.0,,examples
+stomata-cells,40,0.616,0.0,,examples
+document-parts,0,0.637,0.0,,
+document-parts,1,0.637,0.0,,learning
+document-parts,2,0.637,0.0,,learning
+document-parts,5,0.6222,0.0,,blend
+document-parts,10,0.637,0.0148,1.0,blend
+document-parts,20,0.6667,0.0222,0.6667,blend
+document-parts,40,0.7407,0.0148,1.0,examples
+flir-camera-objects,0,0.6511,0.0,,
+flir-camera-objects,1,0.6511,0.0,,learning
+flir-camera-objects,2,0.5984,0.0,,blend
+flir-camera-objects,5,0.5801,0.0,,blend
+flir-camera-objects,10,0.6004,0.0,,blend
+flir-camera-objects,20,0.6308,0.0081,1.0,blend
+flir-camera-objects,40,0.6227,0.0771,0.9474,examples
+cloud-types,0,0.2619,0.0,,
+cloud-types,1,0.2619,0.0,,learning
+cloud-types,2,0.2698,0.0,,blend
+cloud-types,5,0.3492,0.0,,examples
+cloud-types,10,0.4127,0.0,,examples
+cloud-types,20,0.4127,0.0,,examples
+cloud-types,40,0.4683,0.0,,examples
+circuit-elements,0,0.3373,0.0,,
+circuit-elements,1,0.3373,0.0,,learning
+circuit-elements,2,0.301,0.0,,examples
+circuit-elements,5,0.2322,0.0,,examples
+circuit-elements,10,0.2818,0.0,,examples
+circuit-elements,20,0.409,0.0052,0.2857,examples
+circuit-elements,40,0.4623,0.0096,1.0,examples

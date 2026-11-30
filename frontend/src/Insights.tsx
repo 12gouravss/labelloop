@@ -3,6 +3,9 @@ import { api } from './api'
 import type { Insights as Data, Project } from './types'
 
 const pct = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v * 100)} %`)
+// "37 % less" / "12 % more": a negative saving is shown as more time, not as a negative percentage
+const change = (v: number | null | undefined, less: string, more: string) =>
+  v == null ? '–' : v >= 0 ? `${pct(v)} ${less}` : `${pct(-v)} ${more}`
 
 function Bar({ label, value, max, text, color }: { label: string; value: number; max: number; text: string; color: string }) {
   return (
@@ -14,7 +17,7 @@ function Bar({ label, value, max, text, color }: { label: string; value: number;
   )
 }
 
-export default function Insights({ project, onClose }: { project: Project; onClose: () => void }) {
+export default function Insights({ project, onClose, page = false }: { project: Project; onClose?: () => void; page?: boolean }) {
   const [d, setD] = useState<Data | null>(null)
   const [err, setErr] = useState('')
   useEffect(() => {
@@ -27,14 +30,9 @@ export default function Insights({ project, onClose }: { project: Project; onClo
   const srcTotal = src ? src.ai_outline + src.auto_annotate + src.drawn_by_hand : 0
   const maxLabel = d ? Math.max(1, ...Object.values(d.objects.per_label)) : 1
 
-  return (
-    <div className="modal-back" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <h2>Project insights: {project.name}</h2>
-          <button onClick={onClose}>Close</button>
-        </div>
-        {err && <p className="muted">Could not load: {err}</p>}
+  const body = (
+    <>
+        {err && <p className="muted">Could not load the insights: {err}. Check that the back end is running.</p>}
         {d && (
           <>
             <div className="tiles">
@@ -42,7 +40,10 @@ export default function Insights({ project, onClose }: { project: Project; onClo
               <div><b>{d.objects.total}</b><span>objects labelled</span></div>
               <div><b>{a ? `${a.seconds_per_object} s` : '–'}</b><span>per object, AI-assisted</span></div>
               {d.saving ? (
-                <div className="good"><b>{pct(d.saving.time)}</b><span>time saved vs manual</span></div>
+                <div className={(d.saving.time ?? 0) > 0 ? 'good' : ''}>
+                  <b>{pct(Math.abs(d.saving.time ?? 0))}</b>
+                  <span>{(d.saving.time ?? 0) >= 0 ? 'time saved vs manual' : 'more time than manual'}</span>
+                </div>
               ) : (
                 <div><b>{pct(d.label_suggestion.correct)}</b><span>AI label suggestions kept</span></div>
               )}
@@ -57,7 +58,7 @@ export default function Insights({ project, onClose }: { project: Project; onClo
                     <Bar label="AI-assisted" value={a.seconds_per_object} max={Math.max(m.seconds_per_object, a.seconds_per_object)} text={`${a.seconds_per_object} s`} color="#2563eb" />
                     <Bar label="Manual" value={m.actions_per_object} max={Math.max(m.actions_per_object, a.actions_per_object)} text={`${m.actions_per_object} actions`} color="#dc2626" />
                     <Bar label="AI-assisted" value={a.actions_per_object} max={Math.max(m.actions_per_object, a.actions_per_object)} text={`${a.actions_per_object} actions`} color="#2563eb" />
-                    <p className="note">AI-assisted: <b>{pct(d.saving?.time)}</b> less time and <b>{pct(d.saving?.actions)}</b> fewer actions per object.</p>
+                    <p className="note">AI-assisted: <b>{change(d.saving?.time, 'less time', 'more time')}</b> and <b>{change(d.saving?.actions, 'fewer actions', 'more actions')}</b> per object.</p>
                   </>
                 ) : a || m ? (
                   <>
@@ -106,7 +107,19 @@ export default function Insights({ project, onClose }: { project: Project; onClo
               </section>
             </div>
           </>
-        )}
+                )}
+    </>
+  )
+
+  if (page) return <div className="insights-page">{body}</div>
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h2>Project insights: {project.name}</h2>
+          <button onClick={onClose}>Close</button>
+        </div>
+        {body}
       </div>
     </div>
   )

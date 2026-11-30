@@ -14,15 +14,10 @@ interface Ev {
   client_ts: number
 }
 
-const SESSION_KEY = 'labelloop.session'
-export const sessionId = (() => {
-  let id = sessionStorage.getItem(SESSION_KEY)
-  if (!id) {
-    id = crypto.randomUUID()
-    sessionStorage.setItem(SESSION_KEY, id)
-  }
-  return id
-})()
+// A new session per page load: a reload or a new tab never adds viewing time to work finished earlier.
+// crypto.randomUUID only exists on https and localhost, so a plain-http deployment gets a random fallback id.
+export const sessionId: string =
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 
 let buffer: Ev[] = []
 

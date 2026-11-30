@@ -52,6 +52,7 @@ export const api = {
   updateAnnotation: (id: number, patch: Partial<Pick<Annotation, 'class_name' | 'bbox' | 'polygon' | 'extra_polygons'>>) =>
     req<Annotation>(`/annotations/${id}`, json('PATCH', patch)),
   deleteAnnotation: (id: number) => req<void>(`/annotations/${id}`, { method: 'DELETE' }),
+  deleteProject: (id: number) => req<void>(`/projects/${id}`, { method: 'DELETE' }),
   segment: (imageId: number, points: ClickPt[], box?: number[]) =>
     req<SegmentResult>('/ai/segment', json('POST', { image_id: imageId, points, box: box ?? null })),
   suggest: (imageId: number, box: number[]) => req<SuggestResult>('/ai/suggest', json('POST', { image_id: imageId, box })),

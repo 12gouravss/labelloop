@@ -66,3 +66,25 @@ def test_labels_are_per_project(client):
     b = client.post("/api/projects", json={"name": "roads", "classes": ["crack", "pothole"]}).json()
     client.post(f"/api/projects/{a['id']}/labels", json={"name": "vessel"})
     assert client.get(f"/api/projects/{b['id']}").json()["classes"] == ["crack", "pothole"]
+
+
+def test_delete_project_removes_everything(client, project_with_image):
+    from app.config import DATA_DIR
+    from app.db import SessionLocal
+    from app.models import Event, Image
+
+    p, im = project_with_image
+    client.post(f"/api/images/{im['id']}/annotations",
+                json={"class_name": "cat", "bbox": [1, 1, 5, 5], "polygon": [[1, 1], [6, 1], [6, 6]]})
+    client.post("/api/events", json=[{"session_id": "s", "project_id": p["id"], "image_id": im["id"],
+                                      "mode": "manual", "type": "image_open", "payload": {}, "client_ts": 1}])
+    with SessionLocal() as db:
+        path = DATA_DIR / db.get(Image, im["id"]).stored_path
+    assert path.exists()
+    assert client.delete(f"/api/projects/{p['id']}").status_code == 204
+    assert client.get(f"/api/projects/{p['id']}").status_code == 404
+    assert client.get(f"/api/images/{im['id']}/annotations").status_code == 404
+    assert not path.exists()
+    with SessionLocal() as db:
+        assert db.query(Event).filter(Event.project_id == p["id"]).count() == 0
+    assert client.delete(f"/api/projects/{p['id']}").status_code == 404

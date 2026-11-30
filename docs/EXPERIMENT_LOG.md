@@ -337,3 +337,32 @@ Before submission every statement with a number in the report was compared with 
 
 Result files (`results/`, user-study results and telemetry in `data_eval/study/`) were excluded from git; they are now
 committed (without images) so that every number can be checked.
+
+## 16. Learning curve: more labelled objects, better suggestions?
+
+Question: the evaluations above stop at 10 labelled objects per label. Does the label suggestion keep improving when
+the user labels more, and when does the self-check start labelling by itself?
+
+Script: `eval/learning_curve.py` (only label suggestion, no detector; same features, data and app method
+`calibrated_eval` as `eval_assist.py`). For every image the simulated project holds K labelled objects per label from
+other images. Output: `results/learning_curve/learning_curve.json` and `.csv`.
+
+| Dataset | K = 0 (names) | 5 | 10 | 20 | 40 | AI labels by itself (right) |
+|---|---|---|---|---|---|---|
+| COCO dev | 92 % | 92 % | 92 % | 90 % | 92 % | from K = 5: 87–98 % of objects (91–94 % right) |
+| Stomata | 31 % | 41 % | 43 % | 54 % | 62 % | never |
+| Brain MRI | 27 % | 34 % | 43 % | 45 % | 49 % | never |
+| Satellite clouds | 26 % | 35 % | 41 % | 41 % | 47 % | never |
+| Circuit boards | 34 % | 23 % | 28 % | 41 % | 46 % | K = 20: 7 objects (2 right); K = 40: 13 (all right) |
+| Documents | 64 % | 62 % | 64 % | 67 % | 74 % | at most 3 objects |
+| Thermal | 65 % | 58 % | 60 % | 63 % | 62 % | K = 40: 8 % of objects (95 % right) |
+
+Findings:
+- Where label names are weak, more labelled objects clearly help (stomata 31 → 62 %, MRI 27 → 49 %).
+- On COCO the names are already good; more labels mainly let the AI label by itself (self-check passes from K = 5).
+- With few labelled objects the curves can dip (thermal, circuit boards) before rising.
+- One self-check failure: circuit boards, K = 20, 7 automatic labels of which only 2 were right.
+
+Caveats: one random draw of examples per point (differences of a few points are noise; the 10-shot values differ by
+up to 6 points from section 12 because a different set of examples is drawn); some test sets have fewer than 40 objects
+of a label (COCO ≥ 10, MRI and clouds ≥ 27), so K is capped at what exists.

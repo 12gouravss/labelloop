@@ -5,11 +5,12 @@ label renames it on every existing annotation; deleting a label that is in use r
 (reassign the annotations to another label, or delete them), so no annotation is ever left with an unknown label.
 """
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
+from ..config import DATA_DIR
 from ..db import get_db
-from ..models import Annotation, Image, Project
+from ..models import Annotation, Event, Image, Project
 from ..schemas import LabelCreate, LabelOrder, LabelUpdate, ProjectCreate, ProjectOut, ProjectUpdate
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -172,3 +173,18 @@ def reorder_labels(project_id: int, body: LabelOrder, db: Session = Depends(get_
     project.classes = list(body.classes)
     db.commit()
     return project
+
+
+@router.delete("/{project_id}", status_code=204)
+def delete_project(project_id: int, db: Session = Depends(get_db)) -> None:
+    """Delete a project completely: its images (and their files on disk), annotations and telemetry."""
+    p = db.get(Project, project_id)
+    if not p:
+        raise HTTPException(404, "Project not found")
+    for im in p.images:
+        (DATA_DIR / im.stored_path).unlink(missing_ok=True)
+        if im.original_path:
+            (DATA_DIR / im.original_path).unlink(missing_ok=True)
+    db.execute(delete(Event).where(Event.project_id == project_id))
+    db.delete(p)  # images and annotations are deleted with it (cascade)
+    db.commit()
