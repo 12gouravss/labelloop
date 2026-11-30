@@ -1,5 +1,6 @@
 import type {
-  Annotation, AnnotationIn, ClickPt, ImageRec, LabelStat, MissedObject, Project, Proposal, SegmentResult, SuggestResult,
+  Annotation, AnnotationIn, ClickPt, ImageRec, Insights, LabelStat, MissedObject, Project, Proposal, SegmentResult,
+  SuggestResult,
 } from './types'
 
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
@@ -58,6 +59,7 @@ export const api = {
     req<{ proposals: Proposal[]; n_detected: number; n_already_annotated: number }>(
       '/ai/auto-annotate', json('POST', { image_id: imageId, threshold })),
   missed: (imageId: number) => req<{ objects: MissedObject[] }>('/ai/missed', json('POST', { image_id: imageId })),
+  insights: (projectId: number) => req<Insights>(`/projects/${projectId}/insights`),
   aiHealth: () =>
     req<{ status: string; backend: string | null; device: string | null; model_id?: string | null; error?: string | null }>('/ai/health'),
   exportUrl: (projectId: number, format: 'coco' | 'yolo' | 'yolo-seg', onlyDone: boolean) =>

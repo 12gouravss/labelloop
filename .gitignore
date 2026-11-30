@@ -8,12 +8,22 @@ frontend/dist/
 frontend/*.tsbuildinfo
 data/*
 !data/.gitkeep
-results/
+# result tables are evidence for the report and are committed; images are not
+results/**/*.png
+results/**/worst/
 .env
 .DS_Store
-data_eval/
+# evaluation data: only the user-study results and telemetry are committed
+data_eval/*
+!data_eval/study/
+data_eval/study/*
+!data_eval/study/results/
+!data_eval/study/results_excl/
+!data_eval/study/raw/
+!data_eval/study/manifest.csv
 .venv-model/
 .step2_backup/
 .step2_incoming/
 .step2b_incoming/
 .step2b_backup/
+demo_images/

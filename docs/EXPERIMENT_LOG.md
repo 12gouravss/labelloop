@@ -52,8 +52,9 @@ clicks placed in the largest error region; box prompts jittered by 5 %.
 | Actions per object | 30.3 | 4.7 | −85 % (significant) |
 | Seconds per object, all images | 81 | 57 | −30 %, CI includes 0 |
 | Seconds per object, without the 8 re-done images | 81 | 44 | −46 %, CI 9–69 s |
-| Outline quality (IoU vs COCO gold) | 0.844 | 0.862 | assisted slightly better |
-| Objects never labelled | 3 | 11 | **assisted mode skipped more secondary objects** → motivated the missed-object check (section 8) |
+| IoU of the outlined objects (vs COCO gold) | 0.844 | 0.862 | about equal |
+| IoU with missed objects counted as 0 | 0.78 | 0.65 | lower with AI help |
+| COCO objects missed | 4 | 12 | **assisted mode skipped more secondary objects** → motivated the missed-object check (section 8) |
 
 ## 6. New requirements (any image domain, user-defined labels)
 
@@ -287,3 +288,52 @@ Decision: **not integrated into the app.** Auto-annotate and the missed-object c
 work on natural and thermal images; in other domains the user relies on SAM 2 outlines and the self-checking label
 suggestion (section 11). Future work: per-project threshold self-check (as in section 11) and detectors fine-tuned on
 the user's labels once a project has enough of them.
+
+## 14. Project insights: measuring the AI's help live in every project
+
+Problem: the effort saving was measured once, on COCO, with an analysis script. A user labelling their own images
+(e.g. microscopy) cannot see whether the AI pays off for them.
+
+Change: `GET /api/projects/{id}/insights` and a Project insights page in the app. It computes from the project's
+telemetry, with the same rules as the user study (`eval/analyze_telemetry.py`: active time per image = gaps between
+events, each capped at 30 s):
+
+- seconds and actions per object in manual and AI-assisted mode, and the share saved;
+- how often the AI's first label suggestion was the label the user kept, per block of 10 objects in labelling order;
+- where outlines came from (AI outline, auto-annotate, drawn by hand); auto-annotate and missed-object check usage;
+- objects per label.
+
+Result on the stomata dataset (section 8 of the report):
+
+| Measure | Value |
+|---|---|
+| Effort | 27.6 min active, 33.1 s and 4.28 actions per object (50 saved outlines, 2 later deleted → 48 objects) |
+| Label suggestion kept, objects 1–10 / 11–20 / 21–30 / 31–40 / 41–50 | 60 % / 90 % / 70 % / 70 % / 100 % (78 % overall) |
+| Outlines from the AI | 48 of 48 |
+| Labels set automatically | 0 (self-check below the 90 % bar) |
+
+Correction: the report first gave 28 s per object for the stomata dataset. That figure counted time only up to each
+image's last saved object (23.3 min). The user study counts all active time on the image, so for a fair comparison the
+report now uses the same rule: 33 s per object, still below the 44 s of the COCO user study.
+
+Tests: `backend/tests/test_insights.py` (effort with a capped break, saving, learning blocks, sources, endpoint, 404).
+
+## 15. Checking every number in the report against its evidence
+
+Before submission every statement with a number in the report was compared with the result files. Corrections:
+
+| Statement in the draft | Checked against | Correction |
+|---|---|---|
+| User study: outline quality 0.844 vs 0.862, "assisted slightly better"; objects never labelled 3 vs 11 | `data_eval/study/results/study_summary.json` | 0.844 / 0.862 is the IoU of the objects that were outlined; missed objects were 4 vs 12, and with misses counted as 0 the IoU is 0.78 vs 0.65. Both are now reported |
+| Zoom-in refinement: small objects never reaching 0.85, 32 % → 64 % | `results/dev2/tiny_box*/per_instance.csv` | 36 % → 59 % (tiny model) |
+| Mask feedback: outline worse for 38 → 19 of 100 objects | `results/sam2*/per_instance.csv` | Correct when "worse" means an IoU drop of more than 0.05 after a correction; the definition is now stated |
+| Logistic regression: +10–13 points in hard domains | sections 11, 12 | +10 on stomata and clouds, none on MRI |
+| Learning from the user's labels: +10–13 points | `results/assist_domains_v5/domains.md` | +12–13 on MRI, satellite, microscopy; not on electronics (34 → 30 %) |
+| New-label warning catches 77 % | `results/assist_coco_dev_v5/summary.json` | 77 % is the name signal alone; the rule used in the app catches 71 % and wrongly warns on 5 % |
+| DINOv2: none on MRI | section 12 | +2 on MRI; now "+16 electronics, +6 thermal, at most +2 elsewhere" |
+| Large model: four times slower to open an image | `results/dev3/*/summary.json` | 4.5 times (523 vs 115 ms) |
+| Stomata dataset: 67 % of fully visible stomata (29 of 43), 8 of 30 cut off; self-check 73–83 % | no script | New `eval/eval_dataset.py` → `results/dataset_stomata.json`: 68 % (30 of 44, border = box within 2 px of the edge), 7 of 29 cut off; self-check 50–88 % (70–83 % from 30 labelled objects) |
+| Circuit boards ~240 objects per image | `data_eval/rf100/circuit-elements/instances.json` | Correct on average (up to 890); only ~38 per image are ≥ 100 px² and were evaluated |
+
+Result files (`results/`, user-study results and telemetry in `data_eval/study/`) were excluded from git; they are now
+committed (without images) so that every number can be checked.

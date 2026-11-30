@@ -1,0 +1,54 @@
+{
+  "against_reference": {
+    "images": 20,
+    "annotated_objects": 48,
+    "reference_objects": 73,
+    "reference_found": 37,
+    "reference_found_share": 0.507,
+    "reference_fully_visible": 44,
+    "fully_visible_found": 30,
+    "fully_visible_found_share": 0.682,
+    "reference_cut_off_at_border": 29,
+    "cut_off_found": 7,
+    "annotations_matching_a_reference": 37,
+    "annotations_matching_share": 0.771,
+    "mean_box_iou_of_matches": 0.72,
+    "label_agreement_on_matches": 0.541,
+    "label_pairs": {
+      "reference closed -> annotated closed": 7,
+      "reference closed -> annotated open": 2,
+      "reference open -> annotated closed": 15,
+      "reference open -> annotated open": 13
+    }
+  },
+  "effort_and_ai": {
+    "saved_outlines": 50,
+    "images": 20,
+    "active_minutes": 27.6,
+    "seconds_per_object": 33.1,
+    "actions_per_object": 4.28,
+    "outline_sources": {
+      "sam2": 50
+    },
+    "suggestion_kept": {
+      "n": 50,
+      "share": 0.78,
+      "per_block_of_10": [
+        0.6,
+        0.9,
+        0.7,
+        0.7,
+        1.0
+      ]
+    },
+    "labels_set_by_ai": 0,
+    "self_check_accuracy": {
+      "min": 0.5,
+      "max": 0.875,
+      "from_30_labelled_objects": [
+        0.7,
+        0.8261
+      ]
+    }
+  }
+}

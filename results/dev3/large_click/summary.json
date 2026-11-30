@@ -1,0 +1,64 @@
+{
+  "backend": "sam2",
+  "device": "mps",
+  "n_instances": 97,
+  "split": "dev",
+  "first_prompt": "click",
+  "max_clicks": 10,
+  "gt_rasterizer": "pycocotools",
+  "seed": 0,
+  "sam2_options": {
+    "multimask_first": true,
+    "first_select": "largest",
+    "mask_feedback": true,
+    "model_id": "facebook/sam2.1-hiera-large",
+    "zoom": false
+  },
+  "mIoU_by_click": {
+    "1": 0.6887,
+    "2": 0.7964,
+    "3": 0.8343,
+    "4": 0.8574,
+    "5": 0.8759,
+    "6": 0.8781,
+    "7": 0.8839,
+    "8": 0.8889,
+    "9": 0.8887,
+    "10": 0.8909
+  },
+  "latency_ms": {
+    "encode_image_mean": 519.0,
+    "per_interaction_mean": 8.3
+  },
+  "by_size": {
+    "small": {
+      "n": 22,
+      "iou@1": 0.5108,
+      "iou@10": 0.8518,
+      "NoC@85": 4.91,
+      "failure_rate": 0.273
+    },
+    "medium": {
+      "n": 35,
+      "iou@1": 0.6582,
+      "iou@10": 0.8875,
+      "NoC@85": 3.11,
+      "failure_rate": 0.114
+    },
+    "large": {
+      "n": 40,
+      "iou@1": 0.8133,
+      "iou@10": 0.9154,
+      "NoC@85": 2.33,
+      "failure_rate": 0.075
+    }
+  },
+  "NoC@85": {
+    "mean": 3.196,
+    "failure_rate": 0.134
+  },
+  "NoC@90": {
+    "mean": 5.144,
+    "failure_rate": 0.3196
+  }
+}

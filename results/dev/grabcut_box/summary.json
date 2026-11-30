@@ -1,0 +1,30 @@
+{
+  "backend": "grabcut",
+  "device": "cpu",
+  "n_instances": 100,
+  "split": "dev",
+  "first_prompt": "box",
+  "max_clicks": 10,
+  "seed": 0,
+  "mIoU_by_click": {
+    "1": 0.4764,
+    "2": 0.6043,
+    "3": 0.7043,
+    "4": 0.7481,
+    "5": 0.7853,
+    "6": 0.7922,
+    "7": 0.7997,
+    "8": 0.8126,
+    "9": 0.8177,
+    "10": 0.8245
+  },
+  "box_jitter": 0.05,
+  "NoC@85": {
+    "mean": 6.55,
+    "failure_rate": 0.45
+  },
+  "NoC@90": {
+    "mean": 8.04,
+    "failure_rate": 0.66
+  }
+}

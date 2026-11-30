@@ -1,0 +1,1353 @@
+image_id,label,area,zero_shot_top,zero_shot_p
+1,Transformer,2303.0,Transformer,0.3657
+1,Transformer,2208.75,Transformer,0.7678
+1,Transformer,2348.25,Inductor,0.2655
+1,Transformer,2093.0,Transformer,0.4272
+1,Transformer,2256.25,Fuse,0.305
+1,Transformer,2254.0,Transformer,0.398
+1,Transformer,2093.0,Inductor,0.2741
+1,Transformer,2279.5,Transformer,0.348
+1,IC,161.0,IC,0.8353
+1,IC,125.0,IC,0.7394
+1,Capacitor Jumper,752.5,IC,0.8021
+1,Capacitor Jumper,839.5,IC,0.726
+1,Connector,711.0,IC,0.6085
+1,Capacitor Jumper,846.0,Resistor Jumper,0.5157
+1,Capacitor Jumper,768.75,IC,0.7273
+2,Transformer,2327.5,Diode,0.2675
+2,Transformer,2256.25,Diode,0.4691
+2,Transformer,2346.0,IC,0.2782
+2,Transformer,2116.0,Diode,0.2453
+2,Transformer,2256.25,IC,0.1909
+2,Transformer,2254.0,Transformer,0.3359
+2,Transformer,2116.0,Inductor,0.3916
+2,Transformer,2327.5,IC,0.3523
+2,IC,175.0,IC,0.4263
+2,IC,137.5,IC,0.6989
+2,Capacitor Network,763.25,IC,0.5984
+2,Capacitor Network,851.0,IC,0.7166
+2,Connector,740.0,IC,0.2808
+2,Capacitor Network,851.0,IC,0.7398
+2,Capacitor Network,795.5,IC,0.6145
+3,IC,180.0,IC,0.7007
+3,Connector,195.0,IC,0.5665
+3,IC,302.5,IC,0.5696
+3,Connector,500.0,IC,0.6601
+3,Connector,462.5,IC,0.7274
+3,Connector,434.0,Jumper,0.528
+3,IC,105.0,IC,0.5627
+3,IC,121.0,IC,0.5367
+3,IC,563.5,IC,0.4464
+3,Connector,709.5,IC,0.52
+3,IC,231.25,IC,0.5495
+3,IC,193.5,IC,0.3224
+3,IC,180.0,IC,0.5211
+3,Connector,1852.5,IC,0.7804
+3,Connector,263.5,Switch,0.3394
+3,Connector,342.25,Switch,0.5323
+4,IC,190.0,IC,0.5515
+4,Connector,216.75,IC,0.359
+4,IC,291.5,IC,0.8112
+4,Connector,480.0,IC,0.8951
+4,Connector,419.75,IC,0.3254
+4,Connector,434.0,IC,0.9043
+4,IC,115.5,IC,0.6115
+4,IC,587.5,IC,0.9672
+4,Connector,650.0,IC,0.966
+4,IC,210.0,IC,0.8282
+4,IC,189.0,IC,0.6624
+4,IC,165.75,IC,0.3739
+4,Connector,1795.5,IC,0.784
+4,Connector,263.5,Buzzer,0.2949
+4,Connector,315.0,Fuse,0.2328
+5,Connector,443.75,Resistor Jumper,0.2638
+5,Connector,497.0,Resistor Jumper,0.696
+5,Connector,443.75,Resistor Jumper,0.5832
+5,Connector,374.0,Switch,0.3575
+5,IC,212.5,IC,0.5893
+5,IC,2340.0,IC,0.9974
+5,IC,782.0,IC,0.9852
+5,Inductor,212.5,IC,0.6762
+5,IC,356.5,IC,0.453
+5,Inductor,231.25,IC,0.7232
+5,Diode,175.0,IC,0.3022
+5,IC,137.5,IC,0.5914
+5,Connector,556.25,IC,0.4606
+6,Connector,396.75,IC,0.4911
+6,Connector,455.0,IC,0.3651
+6,Connector,396.75,Resistor Jumper,0.5672
+6,Connector,374.0,Resistor Jumper,0.7593
+6,IC,204.0,IC,0.8489
+6,IC,2380.0,IC,0.9943
+6,IC,742.5,IC,0.9941
+6,Inductor,204.0,IC,0.8778
+6,IC,337.5,IC,0.5826
+6,Inductor,210.0,IC,0.6718
+6,Diode,168.75,IC,0.2568
+6,IC,109.25,IC,0.7989
+6,Connector,534.0,IC,0.6608
+7,Capacitor Jumper,137.75,IC,0.2076
+7,Transistor,194.75,Jumper,0.1904
+7,Capacitor Jumper,292.5,IC,0.5829
+7,IC,175.75,IC,0.2729
+7,Inductor,399.75,IC,0.3832
+7,Inductor,389.5,Inductor,0.3884
+7,Inductor,430.5,Inductor,0.3029
+7,Capacitor Jumper,170.0,IC,0.633
+7,Transistor,161.5,Resistor Jumper,0.2168
+7,Transistor,170.0,IC,0.6847
+7,Capacitor Jumper,173.25,IC,0.4221
+7,Capacitor Jumper,155.0,IC,0.3477
+7,Capacitor Jumper,118.75,IC,0.2209
+7,Capacitor Jumper,178.5,IC,0.4925
+7,Capacitor Jumper,186.0,IC,0.2209
+7,Capacitor Jumper,189.0,Jumper,0.2878
+7,Capacitor Jumper,181.5,IC,0.2996
+7,IC,392.0,Buzzer,0.285
+7,Connector,888.25,IC,0.9343
+7,Connector,1725.0,IC,0.8808
+7,Connector,2287.5,IC,0.9452
+7,Connector,1788.0,IC,0.8442
+7,Connector,1956.5,IC,0.9713
+7,Connector,2440.0,IC,0.9015
+7,Capacitor Jumper,252.0,IC,0.7326
+7,IC,184.0,Switch,0.431
+7,Connector,3771.75,IC,0.9883
+7,Transistor,162.5,IC,0.3974
+7,Capacitor Jumper,181.5,IC,0.5427
+7,Capacitor Jumper,150.0,IC,0.5878
+7,Inductor,133.0,IC,0.2547
+7,Transistor,168.75,IC,0.3907
+7,IC,178.5,IC,0.2775
+7,IC,143.0,IC,0.3896
+7,IC,968.0,IC,0.91
+7,Transistor,156.0,IC,0.6399
+7,IC,162.5,IC,0.6636
+7,Capacitor Jumper,193.75,IC,0.4951
+7,IC,130.5,IC,0.5395
+7,Capacitor Jumper,190.0,IC,0.4232
+7,Connector,120.75,Fuse,0.3575
+7,Connector,114.0,Fuse,0.3152
+7,IC,147.0,IC,0.4147
+7,Capacitor Jumper,152.25,IC,0.2706
+7,Capacitor Jumper,166.75,IC,0.3707
+7,IC,926.25,IC,0.9974
+7,IC,1479.25,IC,0.999
+7,Connector,224.25,IC,0.6039
+7,Capacitor Jumper,101.25,IC,0.2475
+7,Transistor,175.5,IC,0.6158
+7,Connector,112.5,Fuse,0.2852
+7,IC,926.25,IC,0.9984
+7,Capacitor Jumper,168.0,IC,0.4219
+7,Capacitor Jumper,106.25,IC,0.5098
+7,Capacitor Jumper,172.5,Jumper,0.315
+7,IC,756.0,IC,0.9916
+7,Connector,261.0,IC,0.8798
+7,Connector,1150.0,IC,0.6284
+7,IC,398.25,IC,0.6256
+7,Connector,1392.0,IC,0.5648
+7,Capacitor Jumper,176.0,IC,0.2516
+7,IC,222.0,IC,0.3117
+7,Connector,260.0,IC,0.3633
+7,Capacitor Jumper,109.25,IC,0.4969
+7,Connector,196.0,IC,0.4695
+7,Capacitor Jumper,273.0,IC,0.2948
+7,Capacitor Jumper,296.0,Jumper,0.3413
+7,Inductor,142.5,IC,0.4379
+7,Capacitor Jumper,125.0,IC,0.4182
+7,IC,610.0,IC,0.732
+7,Capacitor Jumper,308.0,IC,0.8008
+7,Capacitor Jumper,147.0,IC,0.4326
+7,Transistor,237.5,IC,0.6223
+8,Capacitor Network,170.5,Buzzer,0.3742
+8,Transistor,193.5,IC,0.5136
+8,Capacitor Network,322.0,IC,0.4276
+8,IC,166.5,Fuse,0.3703
+8,Inductor,430.0,IC,0.7034
+8,Inductor,430.0,IC,0.6653
+8,Inductor,462.25,IC,0.7155
+8,Capacitor Network,187.0,Switch,0.3945
+8,Transistor,180.0,Fuse,0.4409
+8,Transistor,150.0,IC,0.4334
+8,Capacitor Network,187.0,IC,0.3655
+8,Capacitor Network,170.5,IC,0.3157
+8,Capacitor Network,137.5,IC,0.2993
+8,Capacitor Network,187.0,Jumper,0.7483
+8,Capacitor Network,193.75,Jumper,0.2497
+8,Capacitor Network,193.5,IC,0.2585
+8,Capacitor Network,187.0,IC,0.2269
+8,IC,385.0,Buzzer,0.5097
+8,Connector,846.0,IC,0.5928
+8,Connector,1862.5,IC,0.8194
+8,Connector,2363.75,IC,0.9157
+8,Connector,1862.5,IC,0.9091
+8,Connector,2114.0,IC,0.9645
+8,Connector,2592.5,IC,0.9022
+8,Capacitor Network,268.75,IC,0.305
+8,IC,212.5,Switch,0.4843
+8,Connector,3834.0,IC,0.2855
+8,Transistor,175.0,Buzzer,0.325
+8,Capacitor Network,170.5,Fuse,0.2979
+8,Capacitor Network,170.5,Switch,0.1931
+8,Inductor,126.0,IC,0.5181
+8,Transistor,175.0,IC,0.5596
+8,IC,183.75,IC,0.5916
+8,IC,161.25,Fuse,0.2581
+8,IC,956.75,IC,0.3827
+8,Transistor,175.0,IC,0.4013
+8,IC,175.0,IC,0.2251
+8,Capacitor Network,193.75,IC,0.3141
+8,IC,139.5,Buzzer,0.2893
+8,Capacitor Network,203.5,IC,0.4143
+8,Connector,137.5,IC,0.4087
+8,Connector,137.5,IC,0.3404
+8,IC,154.0,IC,0.1905
+8,Capacitor Network,170.5,Jumper,0.2219
+8,Capacitor Network,193.75,IC,0.3295
+8,IC,942.5,IC,0.996
+8,IC,1472.5,IC,0.9937
+8,Connector,213.0,IC,0.5497
+8,Capacitor Network,105.0,IC,0.5149
+8,Transistor,175.0,IC,0.2613
+8,Connector,116.25,Fuse,0.4362
+8,IC,986.0,IC,0.6133
+8,Capacitor Network,187.0,IC,0.504
+8,Capacitor Network,193.75,Jumper,0.3595
+8,IC,796.25,IC,0.7465
+8,Connector,267.0,IC,0.6401
+8,Connector,1140.0,IC,0.9097
+8,IC,406.0,IC,0.4023
+8,Connector,1433.25,IC,0.5542
+8,IC,105.0,IC,0.3417
+8,Capacitor Network,187.0,IC,0.3967
+8,IC,231.25,Switch,0.1604
+8,Connector,286.0,IC,0.5491
+8,Capacitor Network,112.5,IC,0.238
+8,Connector,183.75,IC,0.522
+8,Capacitor Network,301.0,IC,0.2221
+8,Capacitor Network,314.5,IC,0.2501
+8,Inductor,139.5,IC,0.2694
+8,Capacitor Network,137.5,Jumper,0.238
+8,IC,620.0,IC,0.2637
+8,Capacitor Network,322.0,IC,0.3504
+8,Capacitor Network,154.0,IC,0.3532
+8,Transistor,231.25,IC,0.6409
+9,Transistor,127.5,IC,0.3785
+9,IC,121.0,Jumper,0.4038
+9,IC,137.5,IC,0.4566
+9,IC,286.75,IC,0.5514
+9,Transistor,563.5,IC,0.5602
+9,Connector,1550.0,IC,0.5399
+9,Connector,130.5,IC,0.5745
+9,IC,139.5,IC,0.4395
+9,IC,193.75,Switch,0.3592
+9,Connector,130.5,IC,0.6209
+9,Connector,1526.75,IC,0.7011
+9,IC,116.25,Jumper,0.2159
+9,IC,105.0,Jumper,0.4554
+9,Jumper,103.5,IC,0.4773
+9,IC,924.5,IC,0.8205
+9,IC,121.0,IC,0.6319
+9,IC,105.0,IC,0.5513
+9,IC,139.5,Switch,0.3536
+9,Connector,1503.5,Resistor Jumper,0.4186
+9,IC,684.5,IC,0.5551
+9,Connector,2694.5,IC,0.9447
+9,IC,2053.5,IC,0.9819
+9,Connector,2456.75,IC,0.9367
+9,IC,1750.0,IC,0.8378
+9,IC,156.25,IC,0.7611
+9,IC,156.25,IC,0.5238
+9,Connector,2198.0,IC,0.8543
+9,IC,1017.5,IC,0.7731
+9,Buzzer,416.5,IC,0.6685
+9,IC,286.75,IC,0.5003
+9,IC,286.75,IC,0.5169
+9,IC,286.75,Jumper,0.2592
+9,Connector,2198.0,IC,0.8163
+9,IC,1426.0,IC,0.8722
+9,Connector,2456.75,IC,0.833
+9,IC,116.25,IC,0.6719
+9,IC,126.0,Jumper,0.3408
+9,Connector,1054.5,IC,0.5822
+9,Connector,2227.0,IC,0.4058
+9,Connector,147.0,IC,0.632
+9,Connector,2030.5,IC,0.61
+9,Connector,267.0,IC,0.6218
+9,IC,105.0,Jumper,0.5526
+9,IC,127.5,IC,0.5739
+9,Connector,660.0,IC,0.2402
+9,Diode,137.5,Jumper,0.5826
+9,Connector,102.0,IC,0.4555
+9,Connector,1637.5,IC,0.6295
+9,Connector,459.0,IC,0.7019
+9,Connector,277.5,IC,0.4654
+9,Connector,860.25,IC,0.3612
+9,Connector,1855.0,IC,0.7934
+9,IC,986.0,IC,0.8078
+9,IC,105.0,Jumper,0.4131
+9,Connector,555.0,IC,0.8613
+9,IC,286.75,IC,0.2935
+9,IC,286.75,Switch,0.3053
+9,Connector,253.0,Switch,0.316
+9,Connector,253.0,IC,0.2831
+9,Connector,269.5,IC,0.1975
+9,Connector,4630.5,IC,0.801
+9,IC,286.75,IC,0.4396
+9,IC,286.75,IC,0.3307
+9,IC,286.75,IC,0.6483
+10,Transistor,128.0,IC,0.3811
+10,IC,110.25,IC,0.5183
+10,IC,120.75,IC,0.3767
+10,IC,286.75,IC,0.7391
+10,Transistor,540.5,IC,0.9166
+10,Connector,1650.0,IC,0.9363
+10,Connector,132.75,IC,0.8629
+10,IC,116.0,IC,0.5004
+10,IC,178.25,IC,0.7025
+10,Connector,145.0,IC,0.5186
+10,IC,104.5,IC,0.4996
+10,Connector,1526.75,IC,0.695
+10,IC,105.0,Buzzer,0.2211
+10,IC,108.0,Jumper,0.3042
+10,IC,903.0,IC,0.903
+10,IC,105.0,IC,0.5724
+10,IC,101.25,IC,0.6135
+10,IC,116.0,IC,0.5065
+10,Connector,1462.5,IC,0.7415
+10,IC,666.0,IC,0.982
+10,Connector,2528.0,IC,0.9443
+10,IC,1962.0,IC,0.9946
+10,Connector,2362.5,IC,0.9091
+10,IC,1696.5,IC,0.9447
+10,IC,104.5,IC,0.4286
+10,IC,138.0,IC,0.4083
+10,IC,126.5,IC,0.8325
+10,Connector,2034.5,IC,0.9067
+10,IC,999.0,IC,0.9986
+10,Buzzer,416.5,IC,0.7816
+10,IC,275.5,IC,0.6662
+10,IC,294.5,IC,0.5592
+10,IC,302.25,IC,0.468
+10,Connector,2205.0,IC,0.6831
+10,IC,1441.5,IC,0.9821
+10,Connector,2291.0,IC,0.8928
+10,IC,112.5,IC,0.489
+10,IC,112.0,IC,0.4845
+10,Connector,1026.0,IC,0.2928
+10,Connector,2104.0,IC,0.6307
+10,Connector,129.25,IC,0.6061
+10,Connector,1957.5,IC,0.7298
+10,Connector,267.0,IC,0.9747
+10,IC,120.0,IC,0.389
+10,IC,120.0,IC,0.507
+10,Connector,600.0,IC,0.9068
+10,Diode,131.25,Buzzer,0.2895
+10,Connector,1643.75,IC,0.6378
+10,Connector,454.5,IC,0.8429
+10,Connector,255.5,IC,0.2206
+10,Connector,817.5,IC,0.4213
+10,Connector,1848.0,IC,0.7931
+10,IC,969.0,IC,0.9934
+10,IC,112.0,IC,0.2368
+10,Connector,584.0,IC,0.6763
+10,IC,277.5,IC,0.3361
+10,IC,270.0,IC,0.4016
+10,Connector,236.25,IC,0.576
+10,Connector,241.5,IC,0.3092
+10,Connector,258.5,IC,0.3363
+10,Connector,4606.0,IC,0.8567
+10,IC,268.25,IC,0.5369
+10,IC,261.0,IC,0.3611
+10,IC,292.5,IC,0.6269
+11,Connector,130.5,IC,0.3446
+11,Capacitor Jumper,106.25,IC,0.2824
+11,IC,127.5,IC,0.3407
+11,IC,217.5,IC,0.3923
+11,IC,205.0,IC,0.3135
+11,IC,490.0,IC,0.8491
+11,Capacitor Jumper,235.75,IC,0.6703
+11,IC,412.5,IC,0.9015
+11,Connector,140.0,Fuse,0.4851
+11,IC,199.5,Fuse,0.3769
+11,Capacitor Jumper,126.75,Jumper,0.4189
+11,IC,559.0,IC,0.9432
+11,IC,1433.25,IC,0.9976
+11,IC,220.5,IC,0.4068
+11,Connector,2821.5,IC,0.881
+11,Connector,442.0,IC,0.7397
+11,IC,110.25,IC,0.4579
+11,IC,100.0,Jumper,0.377
+11,Capacitor Jumper,117.0,IC,0.444
+11,Capacitor Jumper,123.25,IC,0.363
+11,Inductor,133.0,IC,0.6032
+11,IC,132.25,IC,0.3759
+11,Capacitor Jumper,102.0,IC,0.4684
+11,Connector,180.0,IC,0.4179
+11,Connector,105.0,IC,0.7226
+11,Capacitor Jumper,116.25,IC,0.7069
+11,Capacitor Jumper,170.0,IC,0.5067
+11,Capacitor Jumper,115.5,IC,0.5634
+11,Connector,156.0,IC,0.2108
+11,Diode,109.25,IC,0.2929
+12,Connector,116.25,IC,0.6591
+12,IC,116.25,IC,0.4445
+12,IC,240.25,Switch,0.6012
+12,IC,236.5,IC,0.4122
+12,IC,116.25,IC,0.475
+12,IC,490.0,IC,0.6016
+12,Capacitor Network,268.75,IC,0.8358
+12,IC,416.5,IC,0.4658
+12,Connector,166.5,IC,0.51
+12,IC,236.5,IC,0.4024
+12,IC,102.0,IC,0.6226
+12,Capacitor Network,116.25,IC,0.6915
+12,Capacitor Network,150.0,IC,0.4996
+12,IC,559.0,IC,0.6267
+12,IC,1495.0,IC,0.5069
+12,IC,236.5,IC,0.3485
+12,Connector,2856.5,IC,0.9506
+12,Connector,472.5,IC,0.3404
+12,IC,121.0,IC,0.3806
+12,IC,121.0,Jumper,0.3687
+12,Capacitor Network,105.0,IC,0.379
+12,Capacitor Network,139.5,IC,0.7886
+12,Inductor,126.0,IC,0.7125
+12,IC,156.25,Switch,0.2931
+12,Capacitor Network,112.5,IC,0.2729
+12,IC,105.0,IC,0.5288
+12,Connector,172.5,IC,0.3385
+12,Connector,105.0,IC,0.6249
+12,Capacitor Network,116.25,IC,0.6435
+12,Capacitor Network,180.0,IC,0.6664
+12,Capacitor Network,121.0,IC,0.5762
+12,Capacitor Network,105.0,IC,0.4517
+12,Connector,175.0,IC,0.4648
+12,Diode,112.5,IC,0.4857
+13,Transistor,126.0,Switch,0.2821
+13,Electrolytic Capacitor,105.0,IC,0.5893
+13,Electrolytic Capacitor,2200.0,IC,0.726
+13,Capacitor Network,111.0,Buzzer,0.4277
+13,Transistor,166.5,IC,0.5144
+13,Connector,461.25,Fuse,0.2072
+13,Inductor,526.75,IC,0.4915
+13,Capacitor Network,102.0,IC,0.3594
+13,Diode,153.0,IC,0.3008
+13,Inductor,954.5,Fuse,0.4643
+13,Diode,193.5,IC,0.3004
+13,Transistor,180.0,Jumper,0.3995
+13,Inductor,2136.75,Inductor,0.4378
+13,Transistor,127.5,Jumper,0.3314
+13,Connector,129.0,Switch,0.3359
+13,Capacitor Network,127.5,IC,0.2951
+13,Transistor,129.0,IC,0.3258
+13,Diode,150.0,IC,0.3409
+13,Capacitor Network,268.75,IC,0.5793
+13,Connector,232.5,Fuse,0.2896
+13,Capacitor Network,139.5,IC,0.4538
+13,Capacitor Network,156.25,IC,0.3349
+13,Capacitor Network,127.5,IC,0.38
+14,Transistor,123.5,Buzzer,0.2909
+14,Electrolytic Capacitor,2146.5,IC,0.8221
+14,Capacitor Jumper,120.25,Buzzer,0.326
+14,Transistor,175.75,IC,0.6511
+14,Connector,427.0,Switch,0.2411
+14,Inductor,512.5,Jumper,0.2795
+14,Capacitor Jumper,110.5,IC,0.5903
+14,Diode,153.0,Switch,0.3225
+14,Inductor,911.25,Diode,0.2938
+14,Diode,187.0,IC,0.2835
+14,Transistor,190.0,Diode,0.2895
+14,Inductor,2152.75,Transformer,0.6325
+14,Transistor,144.5,Switch,0.2534
+14,Connector,121.0,Fuse,0.438
+14,Capacitor Jumper,104.0,Switch,0.4373
+14,Transistor,150.5,Switch,0.459
+14,Diode,160.0,IC,0.3466
+14,Capacitor Jumper,258.0,IC,0.5647
+14,Connector,228.75,Fuse,0.39
+14,Capacitor Jumper,139.5,Jumper,0.3976
+14,Capacitor Jumper,144.0,Inductor,0.1769
+14,Capacitor Jumper,148.5,IC,0.3476
+15,Inductor,148.5,Jumper,0.6421
+15,Capacitor Jumper,315.0,IC,0.6354
+15,Capacitor Jumper,207.0,Buzzer,0.3421
+15,Connector,1306.5,Resistor Jumper,0.439
+15,Connector,387.0,Jumper,0.6061
+15,Capacitor Jumper,138.75,Switch,0.3095
+15,Capacitor Jumper,216.0,Transistor,0.425
+15,Capacitor Jumper,392.0,IC,0.7315
+15,Capacitor Jumper,120.0,IC,0.333
+15,Resistor Jumper,168.0,Switch,0.233
+15,Capacitor Jumper,360.0,IC,0.6179
+15,Transistor,1335.0,IC,0.8093
+15,IC,195.0,Buzzer,0.3261
+15,Capacitor Jumper,234.0,Transistor,0.5406
+15,Capacitor Jumper,463.75,Resistor Network,0.2312
+15,Capacitor Jumper,250.0,IC,0.7582
+15,Inductor,251.75,Resistor Jumper,0.3049
+15,Capacitor Jumper,121.5,IC,0.5359
+15,Transformer,1478.75,Inductor,0.2493
+15,Transistor,104.5,IC,0.2623
+15,Resistor Jumper,147.0,Inductor,0.21
+15,Transistor,187.5,Switch,0.23
+15,Capacitor Jumper,176.0,IC,0.4897
+15,Capacitor Jumper,275.5,Buzzer,0.2236
+15,Capacitor Jumper,1615.25,Transistor,0.819
+15,Capacitor Jumper,270.0,IC,0.5542
+15,Inductor,189.75,Jumper,0.3309
+15,Capacitor Jumper,563.75,Transistor,0.4328
+15,Transformer,3123.75,IC,0.2891
+15,Diode,560.0,Jumper,0.2382
+15,Capacitor Jumper,104.5,IC,0.4804
+15,Capacitor Jumper,207.0,Jumper,0.4482
+15,Capacitor Jumper,456.0,Inductor,0.2244
+15,Capacitor Jumper,562.5,Inductor,0.3404
+15,Resistor Jumper,324.0,Fuse,0.6158
+15,Capacitor Jumper,441.75,Transistor,0.5672
+15,Transistor,150.5,Switch,0.3459
+15,Capacitor Jumper,203.5,IC,0.6444
+15,Resistor Jumper,168.0,IC,0.1628
+15,Inductor,157.5,Jumper,0.7084
+15,Capacitor Jumper,258.0,Switch,0.3896
+15,Diode,117.0,Jumper,0.3932
+15,Diode,126.0,IC,0.2786
+15,IC,161.5,Electrolytic Capacitor,0.4124
+15,Capacitor Jumper,351.0,IC,0.4585
+15,IC,104.5,Diode,0.3819
+15,Transistor,123.0,Switch,0.375
+15,Transistor,149.5,Jumper,0.7363
+15,Transistor,143.0,Jumper,0.3062
+15,Capacitor Jumper,131.25,Inductor,0.2268
+16,Inductor,175.0,Buzzer,0.3271
+16,Capacitor Network,333.25,IC,0.3964
+16,Capacitor Network,231.25,IC,0.3431
+16,Connector,1309.0,Resistor Jumper,0.3891
+16,Connector,397.75,Jumper,0.3054
+16,Capacitor Network,138.75,Jumper,0.3241
+16,Capacitor Network,238.0,IC,0.3243
+16,Capacitor Network,416.5,IC,0.6833
+16,Capacitor Network,137.5,Switch,0.2582
+16,Resistor Network,187.0,Switch,0.3703
+16,Capacitor Network,391.0,IC,0.342
+16,Transistor,1290.5,Switch,0.3968
+16,IC,217.0,Buzzer,0.2361
+16,Capacitor Network,250.0,IC,0.2986
+16,Capacitor Network,442.0,IC,0.5911
+16,Capacitor Network,250.0,IC,0.6769
+16,Inductor,234.0,IC,0.311
+16,Capacitor Network,105.0,Switch,0.2927
+16,Transformer,1446.25,Buzzer,0.2441
+16,Transistor,120.0,IC,0.3112
+16,Resistor Network,154.0,IC,0.325
+16,Transistor,193.75,Fuse,0.1878
+16,Capacitor Network,193.75,IC,0.7171
+16,Capacitor Network,286.75,IC,0.4961
+16,Capacitor Network,1579.75,Transistor,0.5063
+16,Capacitor Network,280.0,Jumper,0.3938
+16,Inductor,212.5,IC,0.3304
+16,Capacitor Network,550.0,IC,0.5607
+16,Transformer,3071.0,IC,0.7631
+16,Diode,550.0,IC,0.2893
+16,Capacitor Network,231.25,IC,0.4095
+16,Capacitor Network,453.25,Fuse,0.2002
+16,Capacitor Network,526.75,IC,0.4204
+16,Resistor Network,343.0,IC,0.5974
+16,Capacitor Network,426.25,Transistor,0.1887
+16,Transistor,161.25,Switch,0.5127
+16,Capacitor Network,203.5,IC,0.5362
+16,Resistor Network,165.0,Switch,0.178
+16,Inductor,170.5,IC,0.3363
+16,Capacitor Network,268.75,IC,0.327
+16,Diode,111.0,Jumper,0.4216
+16,Diode,138.75,IC,0.2923
+16,IC,187.0,Buzzer,0.4014
+16,Capacitor Network,364.0,IC,0.6236
+16,Transistor,129.0,IC,0.419
+16,Transistor,156.25,Jumper,0.4166
+16,Transistor,137.5,Jumper,0.4428
+16,Capacitor Network,137.5,IC,0.1948
+17,Diode,259.0,Jumper,0.3126
+17,Capacitor Network,154.0,IC,0.5533
+17,Capacitor Network,154.0,IC,0.5085
+17,Diode,286.75,IC,0.2722
+17,Inductor,813.75,IC,0.3577
+17,Capacitor Network,154.0,IC,0.3702
+17,Capacitor Network,137.5,Switch,0.4568
+17,Inductor,736.25,IC,0.5999
+17,Capacitor Network,280.0,IC,0.7521
+17,Capacitor Network,689.75,Fuse,0.1883
+17,Fuse,537.5,Fuse,0.4789
+17,Resistor Network,123.75,IC,0.4802
+17,Resistor Network,139.5,Fuse,0.2277
+17,Resistor Network,130.5,IC,0.3679
+17,Diode,193.75,Buzzer,0.3871
+17,Diode,175.0,IC,0.6814
+17,Connector,1480.25,Buzzer,0.4734
+17,Connector,731.25,IC,0.5176
+17,Fuse,556.25,Fuse,0.2897
+17,Capacitor Network,2676.75,Buzzer,0.4698
+17,Capacitor Network,2902.5,Buzzer,0.5467
+17,Connector,306.25,Switch,0.3172
+17,Connector,379.75,Switch,0.3753
+17,Capacitor Network,231.25,Jumper,0.5419
+17,Diode,154.0,Buzzer,0.4696
+17,IC,259.0,IC,0.701
+17,Transistor,343.75,IC,0.7654
+17,Diode,170.5,Buzzer,0.1889
+17,IC,116.25,IC,0.5661
+17,Capacitor Network,127.5,IC,0.5984
+17,IC,193.75,Buzzer,0.2608
+17,Connector,1433.75,IC,0.806
+17,Capacitor Network,644.0,Inductor,0.3935
+17,Capacitor Network,756.5,Transformer,0.3746
+17,Resistor Network,130.5,Switch,0.3779
+17,Resistor Network,174.0,IC,0.2172
+17,Capacitor Network,403.0,IC,0.4764
+18,Diode,273.0,Switch,0.4326
+18,Capacitor Jumper,130.0,Switch,0.4497
+18,Capacitor Jumper,143.0,Switch,0.5101
+18,Diode,268.25,IC,0.3248
+18,Inductor,813.75,IC,0.2317
+18,Capacitor Jumper,143.0,IC,0.4968
+18,Capacitor Jumper,131.25,Switch,0.5428
+18,Inductor,712.5,IC,0.7798
+18,Capacitor Jumper,276.75,IC,0.4573
+18,Capacitor Jumper,712.0,Inductor,0.361
+18,Fuse,522.0,IC,0.797
+18,Resistor Jumper,156.75,IC,0.1827
+18,Resistor Jumper,150.0,Electrolytic Capacitor,0.4338
+18,Resistor Jumper,142.5,Electrolytic Capacitor,0.195
+18,Diode,174.0,Jumper,0.2886
+18,Diode,149.5,IC,0.4749
+18,Connector,1370.25,Buzzer,0.5073
+18,Connector,696.0,IC,0.8237
+18,Fuse,528.0,IC,0.4652
+18,Capacitor Jumper,2751.0,IC,0.5455
+18,Capacitor Jumper,2814.0,IC,0.504
+18,Connector,288.0,Switch,0.2792
+18,Connector,355.25,Switch,0.2567
+18,Capacitor Jumper,222.0,IC,0.5735
+18,Diode,165.0,IC,0.6606
+18,IC,227.5,Fuse,0.249
+18,Transistor,330.0,IC,0.5483
+18,Diode,157.5,IC,0.5739
+18,IC,127.5,IC,0.4527
+18,Capacitor Jumper,136.0,IC,0.3146
+18,IC,186.0,Buzzer,0.5102
+18,Connector,1341.25,IC,0.8731
+18,Capacitor Jumper,621.0,IC,0.5389
+18,Capacitor Jumper,748.0,Capacitor Jumper,0.5699
+18,Resistor Jumper,130.5,IC,0.2397
+18,Resistor Jumper,156.75,IC,0.3489
+18,Capacitor Jumper,387.5,IC,0.321
+19,Capacitor Network,884.0,IC,0.4572
+19,Capacitor Network,797.5,IC,0.3208
+19,Transistor,289.0,IC,0.3637
+19,Connector,161.25,IC,0.2714
+19,Transistor,263.5,IC,0.5736
+19,Resistor Network,165.0,IC,0.6533
+19,Resistor Network,206.25,IC,0.6056
+19,Capacitor Network,139.5,IC,0.5135
+19,Transistor,161.25,Jumper,0.5275
+19,Inductor,333.25,IC,0.3743
+19,Transistor,180.0,IC,0.3502
+19,Inductor,333.25,Switch,0.3132
+19,Capacitor Network,666.5,Switch,0.3796
+19,Capacitor Network,333.25,IC,0.481
+19,Inductor,333.25,Switch,0.4116
+19,Capacitor Network,698.75,Electrolytic Capacitor,0.4721
+19,IC,187.0,IC,0.3762
+19,Capacitor Network,731.0,Buzzer,0.2087
+19,Capacitor Network,126.0,IC,0.4556
+19,Capacitor Network,747.5,Transistor,0.364
+19,Inductor,343.0,IC,0.5292
+19,Inductor,356.5,Switch,0.3151
+19,Capacitor Network,591.25,Switch,0.3653
+19,Inductor,365.5,Jumper,0.4206
+19,Capacitor Network,416.5,Jumper,0.5662
+19,Capacitor Network,467.5,Jumper,0.6279
+19,Capacitor Network,379.75,IC,0.3484
+19,Capacitor Network,212.5,IC,0.4163
+19,Resistor Network,195.0,Fuse,0.4048
+19,Capacitor Network,310.0,Jumper,0.3855
+19,Capacitor Network,280.0,IC,0.4647
+19,Capacitor Network,126.0,IC,0.5397
+19,Connector,2386.5,IC,0.7379
+19,Resistor Network,129.0,IC,0.4086
+19,Resistor Network,129.0,IC,0.2258
+19,Resistor Network,129.0,IC,0.2276
+19,Capacitor Network,259.0,IC,0.3489
+19,Capacitor Network,154.0,Jumper,0.3432
+19,Capacitor Network,154.0,IC,0.2235
+19,Capacitor Network,231.25,Jumper,0.558
+19,Capacitor Network,536.5,Jumper,0.6785
+19,Resistor Network,129.0,Switch,0.3856
+20,Capacitor Jumper,879.75,IC,0.2689
+20,Capacitor Jumper,769.5,Inductor,0.2982
+20,Transistor,280.5,IC,0.3867
+20,Connector,157.5,IC,0.3874
+20,Resistor Jumper,112.75,Fuse,0.5866
+20,Transistor,255.75,IC,0.3988
+20,Resistor Jumper,172.25,IC,0.2319
+20,Resistor Jumper,189.0,IC,0.302
+20,Capacitor Jumper,139.5,IC,0.4494
+20,Transistor,168.0,Switch,0.3187
+20,Resistor Jumper,117.0,Jumper,0.2341
+20,Inductor,322.5,Jumper,0.3584
+20,Transistor,194.75,Switch,0.3099
+20,Inductor,333.25,IC,0.2831
+20,Capacitor Jumper,666.5,Transistor,0.5823
+20,Capacitor Jumper,325.5,IC,0.2509
+20,Inductor,348.75,IC,0.5167
+20,Capacitor Jumper,720.0,Switch,0.4197
+20,IC,161.5,IC,0.43
+20,Capacitor Jumper,715.0,Transistor,0.3125
+20,Capacitor Jumper,128.25,Jumper,0.3905
+20,Capacitor Jumper,736.0,Transistor,0.4639
+20,Inductor,375.0,IC,0.4187
+20,Inductor,337.5,IC,0.43
+20,Capacitor Jumper,588.0,Buzzer,0.3196
+20,Inductor,360.0,IC,0.5089
+20,Capacitor Jumper,404.25,Jumper,0.4661
+20,Capacitor Jumper,445.5,Jumper,0.291
+20,Capacitor Jumper,379.75,Jumper,0.4193
+20,Capacitor Jumper,176.0,Jumper,0.6369
+20,Resistor Jumper,182.0,Fuse,0.4927
+20,Capacitor Jumper,300.0,Jumper,0.3309
+20,Capacitor Jumper,260.0,Jumper,0.7445
+20,Capacitor Jumper,121.5,Jumper,0.5618
+20,Connector,2497.5,IC,0.8761
+20,Resistor Jumper,123.0,IC,0.1983
+20,Resistor Jumper,126.0,Fuse,0.3051
+20,Resistor Jumper,126.0,Fuse,0.3661
+20,Capacitor Jumper,243.0,Jumper,0.4872
+20,Capacitor Jumper,145.0,Jumper,0.5138
+20,Capacitor Jumper,145.0,Jumper,0.4453
+20,Capacitor Jumper,224.25,IC,0.2848
+20,Capacitor Jumper,498.75,Transistor,0.2699
+20,Resistor Jumper,105.0,Fuse,0.4481
+21,IC,382.5,IC,0.9488
+21,IC,1448.75,IC,0.9994
+21,IC,356.5,IC,0.9788
+22,IC,391.0,IC,0.8326
+22,IC,1472.5,IC,0.9924
+22,IC,356.5,IC,0.6969
+22,IC,102.0,IC,0.3722
+23,Connector,342.0,IC,0.4501
+23,Connector,297.5,IC,0.3225
+23,Capacitor Jumper,249.75,IC,0.3913
+23,Capacitor Jumper,429.0,IC,0.4617
+23,Capacitor Jumper,408.0,Transistor,0.4894
+23,Transformer,2145.0,IC,0.9627
+23,Diode,156.75,Buzzer,0.3768
+23,Resistor Jumper,121.5,IC,0.2928
+23,Transformer,372.0,IC,0.3402
+23,Transformer,4266.5,IC,0.6563
+23,Capacitor Jumper,165.0,Switch,0.4351
+23,Inductor,913.5,Inductor,0.873
+23,IC,360.0,IC,0.7278
+23,Capacitor Jumper,102.0,IC,0.7437
+23,Capacitor Jumper,2281.5,IC,0.727
+23,Resistor Jumper,104.5,IC,0.5241
+23,Capacitor Jumper,112.0,IC,0.7215
+23,IC,182.25,IC,0.481
+23,Capacitor Jumper,249.75,IC,0.4318
+23,Inductor,637.5,Inductor,0.3277
+23,Capacitor Jumper,114.0,IC,0.2747
+23,Capacitor Jumper,203.0,IC,0.4751
+23,Capacitor Jumper,391.0,IC,0.5207
+23,Transformer,621.0,IC,0.3718
+23,Capacitor Jumper,247.0,IC,0.162
+23,Capacitor Jumper,283.5,IC,0.7176
+23,Resistor Jumper,137.5,IC,0.2678
+23,Capacitor Jumper,247.0,IC,0.4201
+23,Inductor,729.0,Inductor,0.6964
+23,Diode,104.5,IC,0.3899
+23,Capacitor Jumper,262.5,IC,0.5456
+24,Connector,333.0,IC,0.4264
+24,Connector,319.5,Resistor Jumper,0.2781
+24,Capacitor Network,259.0,Jumper,0.2964
+24,Capacitor Network,403.0,IC,0.5541
+24,Capacitor Network,416.5,IC,0.4218
+24,Transformer,2079.0,IC,0.2679
+24,Diode,187.0,IC,0.4398
+24,Resistor Network,126.0,IC,0.4979
+24,Transformer,379.75,Fuse,0.3456
+24,Transformer,4320.0,Switch,0.5493
+24,Capacitor Network,170.5,Switch,0.3055
+24,Inductor,942.5,Inductor,0.3961
+24,IC,391.0,IC,0.3332
+24,Capacitor Network,2323.75,IC,0.8315
+24,Resistor Network,121.0,IC,0.558
+24,Capacitor Network,105.0,IC,0.3976
+24,IC,196.0,IC,0.2907
+24,Capacitor Network,259.0,IC,0.3287
+24,Inductor,637.0,Inductor,0.4849
+24,Capacitor Network,112.5,Switch,0.2784
+24,Capacitor Network,217.0,Switch,0.3987
+24,Capacitor Network,391.0,IC,0.5542
+24,Transformer,632.5,Buzzer,0.251
+24,Capacitor Network,234.0,Buzzer,0.2762
+24,Capacitor Network,301.0,IC,0.6828
+24,Resistor Network,137.5,IC,0.3681
+24,Capacitor Network,280.0,IC,0.3338
+24,Inductor,756.25,Inductor,0.4018
+24,Capacitor Network,268.75,Jumper,0.5639
+25,IC,112.5,IC,0.7637
+25,Capacitor Network,286.75,IC,0.6699
+25,Inductor,286.75,IC,0.8477
+25,Capacitor Network,154.0,IC,0.6986
+25,Resistor Network,117.0,IC,0.6281
+25,IC,231.25,IC,0.7893
+25,IC,203.5,IC,0.8337
+25,IC,250.0,IC,0.8018
+25,IC,231.25,IC,0.6606
+25,Connector,217.0,IC,0.6465
+25,Capacitor Network,833.0,IC,0.7871
+25,IC,356.5,IC,0.4075
+25,Connector,161.25,Capacitor Network,0.2062
+25,Connector,166.5,IC,0.218
+25,Inductor,356.5,IC,0.6058
+25,Capacitor Network,154.0,IC,0.6015
+25,Capacitor Network,180.0,IC,0.5939
+25,Capacitor Network,180.0,IC,0.6543
+25,Capacitor Network,161.25,Fuse,0.2297
+25,Capacitor Network,236.5,IC,0.5438
+25,Resistor Network,146.25,IC,0.721
+25,Resistor Network,130.5,IC,0.4547
+25,Connector,193.5,IC,0.4201
+25,Capacitor Network,127.5,IC,0.6192
+25,Resistor Network,116.25,IC,0.6091
+25,IC,203.5,IC,0.6808
+25,Capacitor Network,333.25,IC,0.6807
+25,Capacitor Network,310.0,IC,0.6185
+25,Capacitor Network,116.25,IC,0.6559
+25,Capacitor Network,105.0,IC,0.4195
+25,Capacitor Network,116.25,IC,0.5669
+25,Capacitor Network,180.0,IC,0.8264
+25,Transistor,112.5,IC,0.4765
+25,Resistor Network,288.75,IC,0.2515
+25,Inductor,364.0,IC,0.496
+25,Inductor,301.0,IC,0.568
+25,Resistor Network,103.5,IC,0.7146
+25,Capacitor Network,620.0,IC,0.2854
+25,IC,1058.75,IC,0.655
+25,Capacitor Network,885.5,Buzzer,0.2195
+25,IC,1029.5,IC,0.5717
+25,Capacitor Network,203.5,IC,0.816
+25,IC,121.0,IC,0.6605
+25,Inductor,490.0,IC,0.5167
+25,Inductor,550.0,IC,0.3182
+25,Inductor,397.75,IC,0.408
+25,Capacitor Network,153.0,IC,0.7105
+25,Inductor,536.5,IC,0.5843
+25,Connector,333.25,IC,0.5422
+25,Connector,301.0,IC,0.5679
+25,Connector,268.75,Switch,0.3618
+25,Connector,269.5,Switch,0.3918
+25,Connector,385.0,IC,0.4123
+25,Connector,195.0,Resistor Network,0.2198
+25,Connector,217.5,Buzzer,0.2106
+25,Capacitor Network,416.5,Jumper,0.2759
+25,Capacitor Network,259.0,IC,0.5026
+25,IC,325.0,IC,0.8356
+25,IC,306.25,IC,0.2844
+25,Capacitor Network,137.5,IC,0.7205
+25,Connector,414.0,IC,0.9428
+26,IC,106.25,IC,0.5863
+26,Capacitor Jumper,275.5,IC,0.6635
+26,Inductor,286.75,IC,0.9191
+26,Capacitor Jumper,135.0,IC,0.8121
+26,Resistor Jumper,100.0,IC,0.3476
+26,IC,243.75,IC,0.6177
+26,IC,203.5,IC,0.782
+26,IC,250.0,IC,0.6096
+26,IC,218.5,IC,0.7396
+26,Connector,201.5,IC,0.65
+26,Capacitor Jumper,775.5,IC,0.8938
+26,IC,371.25,IC,0.2165
+26,Connector,161.25,IC,0.2704
+26,Connector,171.0,Buzzer,0.5212
+26,Inductor,341.0,IC,0.7687
+26,Capacitor Jumper,154.0,IC,0.6571
+26,Capacitor Jumper,175.5,Jumper,0.3838
+26,Capacitor Jumper,175.5,IC,0.5634
+26,Capacitor Jumper,168.0,IC,0.261
+26,Capacitor Jumper,210.0,IC,0.4008
+26,Resistor Jumper,144.0,IC,0.8849
+26,Resistor Jumper,126.0,IC,0.8692
+26,Connector,178.5,IC,0.494
+26,Capacitor Jumper,122.5,IC,0.6241
+26,Resistor Jumper,108.5,IC,0.7469
+26,IC,198.0,IC,0.6107
+26,Capacitor Jumper,297.25,IC,0.7326
+26,Capacitor Jumper,290.0,IC,0.6234
+26,Capacitor Jumper,108.75,IC,0.4387
+26,Capacitor Jumper,101.25,IC,0.7855
+26,Capacitor Jumper,108.75,Jumper,0.5476
+26,Capacitor Jumper,175.5,IC,0.77
+26,Resistor Jumper,262.5,IC,0.892
+26,Inductor,338.0,IC,0.5459
+26,Inductor,283.5,IC,0.7719
+26,Capacitor Jumper,660.0,IC,0.6456
+26,IC,1066.5,IC,0.9566
+26,Capacitor Jumper,908.5,Capacitor Jumper,0.4117
+26,IC,1015.0,IC,0.9704
+26,Capacitor Jumper,190.0,IC,0.5225
+26,Inductor,480.0,IC,0.7099
+26,Inductor,540.0,IC,0.2723
+26,Inductor,397.75,IC,0.4614
+26,Capacitor Jumper,152.0,Jumper,0.2774
+26,Inductor,594.75,IC,0.2878
+26,Connector,311.75,IC,0.4393
+26,Connector,279.5,IC,0.725
+26,Connector,258.0,Switch,0.3908
+26,Connector,269.5,IC,0.4267
+26,Connector,357.5,IC,0.3841
+26,Connector,182.0,Fuse,0.2922
+26,Connector,228.0,Buzzer,0.3025
+26,Capacitor Jumper,408.0,IC,0.3339
+26,Capacitor Jumper,237.5,IC,0.5897
+26,IC,299.0,IC,0.5955
+26,IC,288.0,IC,0.8599
+26,Capacitor Jumper,115.0,IC,0.6638
+26,Connector,432.25,IC,0.9153
+27,Capacitor Network,111.0,Switch,0.3966
+27,Connector,240.25,Switch,0.4112
+27,Capacitor Network,138.75,IC,0.2889
+27,IC,423.5,Buzzer,0.3062
+27,Capacitor Network,268.75,Switch,0.3895
+27,Fuse,116.25,Switch,0.4007
+27,Connector,220.0,Switch,0.2994
+27,Connector,286.75,IC,0.4085
+27,Transformer,1433.25,Switch,0.3223
+27,Capacitor Network,1558.75,IC,0.4583
+27,Resistor Network,123.75,Switch,0.2452
+27,Switch,105.0,Switch,0.4762
+27,Diode,266.25,Resistor Jumper,0.2432
+27,Transformer,943.25,Resistor Jumper,0.496
+27,Capacitor Network,476.0,Fuse,0.1965
+27,IC,1783.5,IC,0.6837
+27,Resistor Network,116.25,IC,0.3416
+27,Capacitor Network,150.0,Fuse,0.2567
+27,Capacitor Network,196.0,IC,0.5306
+27,Capacitor Network,217.0,IC,0.2333
+27,Capacitor Network,193.75,IC,0.2812
+27,Diode,166.5,Fuse,0.2442
+27,Capacitor Network,217.0,Switch,0.3432
+27,Switch,105.0,Buzzer,0.4015
+27,Capacitor Network,231.25,Jumper,0.2339
+27,Connector,767.75,IC,0.3352
+27,Diode,110.25,IC,0.3117
+27,Capacitor Network,234.0,Switch,0.2755
+27,Inductor,126.0,IC,0.4699
+27,IC,193.75,IC,0.2212
+27,IC,217.0,Buzzer,0.2661
+27,Switch,105.0,Switch,0.4327
+27,Transformer,1657.5,IC,0.3698
+27,Capacitor Network,442.0,IC,0.7345
+27,Connector,137.5,Switch,0.4199
+27,Resistor Network,204.0,IC,0.2942
+27,Capacitor Network,259.0,IC,0.5912
+27,IC,1953.0,Switch,0.3833
+27,Capacitor Network,250.0,Fuse,0.2474
+27,Transformer,1433.25,Switch,0.706
+27,IC,116.25,IC,0.4383
+27,Connector,314.5,Switch,0.2612
+27,Capacitor Network,139.5,IC,0.2828
+27,Capacitor Network,301.0,IC,0.5172
+27,Connector,370.0,IC,0.4888
+27,Capacitor Network,111.0,IC,0.4723
+27,Capacitor Network,193.75,IC,0.3277
+27,Resistor Network,111.0,IC,0.5719
+27,Capacitor Network,161.25,IC,0.4334
+27,Capacitor Network,127.5,Switch,0.3299
+27,Inductor,139.5,IC,0.2577
+27,Fuse,138.75,IC,0.3276
+27,Resistor Network,138.75,IC,0.2637
+27,Connector,503.75,IC,0.2575
+28,Capacitor Jumper,123.5,Switch,0.2672
+28,Connector,232.5,Switch,0.4006
+28,Capacitor Jumper,157.25,Switch,0.3273
+28,IC,434.5,Capacitor Network,0.2509
+28,Capacitor Jumper,225.5,Buzzer,0.4316
+28,Fuse,124.0,Switch,0.2296
+28,Connector,204.75,Switch,0.6179
+28,Connector,279.0,Buzzer,0.2427
+28,Transformer,1479.0,IC,0.8958
+28,Capacitor Jumper,1522.5,IC,0.4915
+28,Resistor Jumper,123.75,Fuse,0.2796
+28,Switch,108.0,Switch,0.8089
+28,Diode,280.0,Resistor Network,0.1867
+28,Transformer,936.0,IC,0.2629
+28,Capacitor Jumper,462.0,IC,0.4335
+28,IC,1752.75,IC,0.8611
+28,Resistor Jumper,100.75,Fuse,0.2788
+28,Capacitor Jumper,160.0,Jumper,0.3314
+28,Capacitor Jumper,169.0,Buzzer,0.4703
+28,Capacitor Jumper,214.5,Buzzer,0.2635
+28,Capacitor Jumper,172.5,IC,0.4337
+28,Diode,162.0,Fuse,0.2702
+28,Capacitor Jumper,203.0,Switch,0.2806
+28,Switch,108.0,Buzzer,0.5305
+28,Capacitor Jumper,201.25,IC,0.2143
+28,Connector,788.5,IC,0.4002
+28,Capacitor Jumper,238.5,Buzzer,0.5573
+28,Inductor,117.0,IC,0.2907
+28,IC,172.5,IC,0.3933
+28,IC,201.5,Buzzer,0.3534
+28,Switch,114.75,Buzzer,0.2431
+28,Transformer,1632.0,IC,0.3238
+28,Capacitor Jumper,429.0,IC,0.6183
+28,Connector,125.0,IC,0.6001
+28,Resistor Jumper,198.0,Buzzer,0.1913
+28,Capacitor Jumper,243.0,IC,0.6993
+28,IC,1829.0,IC,0.8633
+28,Capacitor Jumper,235.75,Fuse,0.1991
+28,Transformer,1450.0,IC,0.8186
+28,IC,120.0,IC,0.2613
+28,Connector,306.0,Switch,0.6565
+28,Capacitor Jumper,102.0,IC,0.3876
+28,Capacitor Jumper,148.5,IC,0.2868
+28,Capacitor Jumper,276.75,IC,0.322
+28,Connector,360.0,Switch,0.4247
+28,Capacitor Jumper,117.0,IC,0.2805
+28,Capacitor Jumper,174.0,IC,0.2665
+28,Resistor Jumper,108.0,Inductor,0.4585
+28,Capacitor Jumper,182.75,IC,0.369
+28,Capacitor Jumper,148.5,Switch,0.3397
+28,Inductor,130.5,IC,0.55
+28,Fuse,152.0,Switch,0.3611
+28,Resistor Jumper,126.0,Resistor Network,0.2402
+28,Connector,480.5,IC,0.4109
+29,Connector,500.0,IC,0.51
+29,IC,1942.5,IC,0.998
+29,IC,156.25,IC,0.4874
+29,IC,539.0,IC,0.5958
+29,IC,187.0,IC,0.7901
+29,Inductor,203.5,Buzzer,0.3298
+29,Transistor,137.5,IC,0.661
+29,Inductor,170.5,Buzzer,0.2977
+29,Connector,473.0,IC,0.7995
+29,Connector,137.5,IC,0.4163
+30,Connector,480.0,IC,0.7829
+30,IC,1908.0,IC,0.9976
+30,IC,132.0,IC,0.6114
+30,IC,551.0,IC,0.8521
+30,IC,165.0,IC,0.6239
+30,Inductor,209.0,IC,0.7815
+30,Transistor,126.0,IC,0.4731
+30,Inductor,150.0,IC,0.6715
+30,Connector,467.5,IC,0.9046
+30,Connector,120.75,Switch,0.4761
+31,IC,508.75,IC,0.476
+31,Inductor,112.5,IC,0.394
+31,Connector,414.0,IC,0.9363
+32,IC,546.0,IC,0.9777
+32,Inductor,103.5,IC,0.5497
+32,Connector,432.25,IC,0.943
+33,Connector,274.5,IC,0.4964
+33,Connector,206.5,IC,0.7063
+34,Connector,279.0,IC,0.3921
+34,Connector,217.5,IC,0.2691
+35,IC,290.25,IC,0.4486
+35,IC,152.0,IC,0.3433
+35,IC,147.25,IC,0.8182
+35,IC,135.0,IC,0.4223
+35,IC,190.0,IC,0.3914
+35,IC,152.0,IC,0.3558
+35,IC,301.0,IC,0.9339
+35,Connector,3701.25,IC,0.9786
+35,IC,585.0,IC,0.9093
+35,IC,320.0,IC,0.6641
+35,IC,166.25,IC,0.7619
+35,IC,341.0,IC,0.8232
+35,IC,1567.5,IC,0.9745
+35,IC,1568.0,IC,0.9948
+35,IC,1576.25,IC,0.9872
+35,IC,1592.5,IC,0.9955
+35,IC,1520.0,IC,0.9991
+35,IC,145.0,IC,0.6411
+35,IC,651.0,IC,0.9974
+35,IC,1543.75,IC,0.9949
+35,IC,161.5,IC,0.3525
+35,IC,144.0,IC,0.5232
+35,IC,148.5,IC,0.5772
+35,IC,130.5,IC,0.4062
+35,IC,142.5,IC,0.2561
+35,IC,142.5,IC,0.5916
+35,IC,153.0,IC,0.4088
+35,IC,340.75,Electrolytic Capacitor,0.306
+35,IC,286.0,IC,0.57
+35,IC,310.5,IC,0.5846
+35,IC,348.0,IC,0.6269
+35,IC,329.0,IC,0.2864
+35,IC,127.5,IC,0.2956
+35,IC,144.0,IC,0.7097
+35,IC,135.0,IC,0.2771
+35,IC,144.0,IC,0.4676
+35,IC,144.5,IC,0.7161
+35,IC,328.0,IC,0.4242
+35,IC,333.25,IC,0.6042
+35,IC,325.5,IC,0.6347
+35,IC,325.5,IC,0.566
+35,IC,310.0,IC,0.5162
+35,IC,1592.5,IC,0.9944
+35,IC,310.5,IC,0.8887
+35,IC,1658.25,IC,0.9957
+35,IC,1560.0,IC,0.9968
+35,Transistor,123.5,IC,0.4559
+35,IC,1568.0,IC,0.9936
+35,IC,462.25,IC,0.7488
+35,IC,528.0,IC,0.6884
+35,IC,1327.5,IC,0.9947
+35,IC,175.0,IC,0.2076
+35,IC,161.5,IC,0.5698
+35,IC,506.0,IC,0.7712
+35,IC,516.0,IC,0.5861
+35,IC,136.0,Fuse,0.1912
+35,IC,142.5,Electrolytic Capacitor,0.6663
+35,IC,322.0,IC,0.5395
+35,IC,144.5,IC,0.5574
+35,IC,315.0,IC,0.4094
+35,IC,127.5,IC,0.6517
+35,IC,326.25,IC,0.3884
+35,IC,308.0,IC,0.5634
+35,IC,147.25,Buzzer,0.2028
+35,IC,170.0,IC,0.3142
+35,IC,135.0,IC,0.3994
+35,Capacitor Jumper,143.5,IC,0.381
+35,IC,883.5,IC,0.9641
+35,IC,2137.5,IC,0.9949
+35,Fuse,127.5,IC,0.5549
+35,IC,1633.5,IC,0.984
+35,IC,1691.75,IC,0.993
+35,IC,1617.0,IC,0.9928
+35,Fuse,132.5,IC,0.3517
+35,IC,1608.75,IC,0.9923
+35,IC,1543.5,IC,0.9948
+35,IC,899.0,IC,0.9696
+35,Capacitor Jumper,114.75,Electrolytic Capacitor,0.1948
+35,IC,147.25,IC,0.8431
+35,IC,144.0,IC,0.3696
+35,IC,147.25,IC,0.3257
+35,IC,170.0,Resistor Network,0.1944
+35,IC,161.5,IC,0.1638
+35,IC,153.0,IC,0.3335
+35,IC,162.0,IC,0.3041
+35,IC,301.0,IC,0.3368
+35,IC,326.25,Electrolytic Capacitor,0.5397
+35,IC,322.0,IC,0.4022
+35,IC,303.75,Electrolytic Capacitor,0.5643
+35,IC,315.0,IC,0.6852
+35,IC,354.75,IC,0.5938
+35,IC,330.0,IC,0.5589
+35,IC,119.0,Buzzer,0.1627
+35,IC,139.5,Fuse,0.2718
+35,IC,135.0,IC,0.5444
+35,Connector,3375.5,IC,0.9004
+35,IC,168.0,IC,0.2902
+35,IC,135.0,IC,0.3701
+35,IC,663.0,IC,0.9286
+35,IC,700.0,IC,0.96
+35,Resistor Jumper,195.0,IC,0.2148
+35,Inductor,908.5,IC,0.5719
+35,IC,1666.5,IC,0.9954
+35,IC,1527.5,IC,0.996
+35,IC,1625.0,IC,0.9988
+35,IC,1690.5,IC,0.9912
+35,IC,1567.5,IC,0.9937
+35,IC,162.0,IC,0.5624
+35,Capacitor Jumper,104.5,Fuse,0.602
+35,Capacitor Jumper,210.0,IC,0.3342
+35,IC,152.0,IC,0.4331
+35,IC,136.0,IC,0.3546
+35,IC,148.5,IC,0.6903
+35,IC,135.0,Electrolytic Capacitor,0.1867
+35,Capacitor Jumper,110.0,IC,0.3339
+35,IC,131.75,IC,0.6116
+35,Inductor,949.0,Transistor,0.2804
+35,Capacitor Jumper,234.0,Buzzer,0.3381
+35,IC,303.75,IC,0.792
+35,IC,297.0,Electrolytic Capacitor,0.294
+35,IC,292.5,Buzzer,0.2448
+35,IC,317.25,IC,0.2051
+35,IC,175.75,IC,0.2188
+35,IC,324.0,Electrolytic Capacitor,0.3461
+35,IC,136.0,IC,0.6217
+35,IC,135.0,IC,0.2135
+35,IC,152.0,IC,0.2562
+35,Capacitor Jumper,240.5,Switch,0.3087
+35,IC,162.0,IC,0.4884
+35,IC,636.0,IC,0.385
+35,IC,155.0,IC,0.6581
+35,IC,1567.5,IC,0.9973
+35,IC,1617.0,IC,0.9101
+35,IC,1536.0,IC,0.9841
+35,IC,1495.0,IC,0.994
+35,IC,1520.0,IC,0.9985
+35,IC,133.0,IC,0.3497
+35,IC,636.0,IC,0.9477
+35,IC,121.5,Switch,0.2733
+35,IC,152.0,IC,0.7701
+35,IC,135.0,IC,0.5134
+35,IC,139.5,IC,0.6861
+35,IC,175.0,IC,0.2958
+35,IC,161.5,IC,0.7154
+35,IC,708.0,IC,0.872
+35,IC,315.0,IC,0.1994
+35,IC,297.0,IC,0.8647
+35,IC,301.0,IC,0.5107
+35,IC,678.5,IC,0.9927
+35,IC,329.0,IC,0.5322
+36,IC,301.0,IC,0.2709
+36,IC,139.5,IC,0.5525
+36,IC,139.5,IC,0.6453
+36,IC,116.25,IC,0.4729
+36,IC,203.5,IC,0.5104
+36,IC,153.0,IC,0.5247
+36,IC,301.0,IC,0.5684
+36,Connector,3883.25,IC,0.9307
+36,IC,598.0,IC,0.4771
+36,IC,340.0,IC,0.7215
+36,IC,153.0,IC,0.6205
+36,IC,333.25,IC,0.6008
+36,IC,1615.0,IC,0.7029
+36,IC,1592.5,IC,0.8434
+36,IC,1592.5,IC,0.9689
+36,IC,1592.5,IC,0.9583
+36,IC,1543.75,IC,0.9411
+36,IC,170.5,IC,0.6621
+36,IC,666.5,IC,0.9009
+36,IC,1543.75,IC,0.6524
+36,IC,187.0,IC,0.6741
+36,IC,153.0,IC,0.4395
+36,IC,127.5,IC,0.6345
+36,IC,139.5,IC,0.7372
+36,IC,139.5,IC,0.5339
+36,IC,139.5,IC,0.7008
+36,IC,153.0,IC,0.8148
+36,IC,356.5,Electrolytic Capacitor,0.2488
+36,IC,301.0,IC,0.2947
+36,IC,287.5,IC,0.2002
+36,IC,379.75,IC,0.6246
+36,IC,322.0,Electrolytic Capacitor,0.2984
+36,IC,139.5,IC,0.601
+36,IC,153.0,IC,0.495
+36,IC,139.5,IC,0.6683
+36,IC,153.0,IC,0.74
+36,IC,127.5,IC,0.2011
+36,IC,340.0,IC,0.6715
+36,IC,333.25,IC,0.6094
+36,IC,333.25,IC,0.6052
+36,IC,333.25,IC,0.5788
+36,IC,310.0,IC,0.6752
+36,IC,1666.0,IC,0.9586
+36,IC,322.0,IC,0.6205
+36,IC,1666.0,IC,0.5078
+36,IC,1592.5,IC,0.7263
+36,Transistor,154.0,IC,0.4814
+36,IC,1592.5,IC,0.8272
+36,IC,462.25,IC,0.4953
+36,IC,526.75,IC,0.5419
+36,IC,1290.5,IC,0.9286
+36,IC,203.5,IC,0.4375
+36,IC,153.0,IC,0.7945
+36,IC,529.0,IC,0.4546
+36,IC,526.75,IC,0.7751
+36,IC,139.5,IC,0.6722
+36,IC,170.5,IC,0.7688
+36,IC,322.0,IC,0.5301
+36,IC,127.5,IC,0.5459
+36,IC,301.0,IC,0.2238
+36,IC,116.25,IC,0.6305
+36,IC,333.25,Electrolytic Capacitor,0.4022
+36,IC,301.0,IC,0.4231
+36,IC,139.5,IC,0.5679
+36,IC,187.0,IC,0.3233
+36,IC,139.5,IC,0.523
+36,Capacitor Network,161.25,IC,0.7827
+36,IC,942.5,IC,0.5984
+36,IC,2194.5,IC,0.9903
+36,Fuse,117.0,IC,0.5262
+36,IC,1666.0,Inductor,0.4356
+36,IC,1734.0,IC,0.8325
+36,IC,1666.0,Inductor,0.2467
+36,Fuse,156.0,IC,0.3
+36,IC,1592.5,IC,0.2804
+36,IC,1592.5,IC,0.758
+36,IC,899.0,Jumper,0.252
+36,Capacitor Network,126.0,IC,0.3583
+36,IC,139.5,IC,0.7163
+36,IC,153.0,IC,0.585
+36,IC,139.5,IC,0.8169
+36,IC,187.0,Jumper,0.3292
+36,IC,187.0,IC,0.2826
+36,IC,153.0,IC,0.7611
+36,IC,166.5,IC,0.7187
+36,IC,301.0,IC,0.414
+36,IC,333.25,IC,0.3123
+36,IC,322.0,IC,0.3703
+36,IC,322.0,IC,0.6784
+36,IC,301.0,IC,0.3207
+36,IC,333.25,IC,0.5004
+36,IC,333.25,IC,0.6148
+36,IC,105.0,IC,0.7111
+36,IC,116.25,IC,0.5709
+36,IC,139.5,IC,0.7529
+36,Connector,3375.5,IC,0.9784
+36,IC,187.0,IC,0.7111
+36,IC,139.5,IC,0.6272
+36,IC,629.0,IC,0.5435
+36,IC,710.0,IC,0.4359
+36,Resistor Network,183.75,IC,0.3085
+36,Inductor,920.0,IC,0.2097
+36,IC,1734.0,IC,0.988
+36,IC,1543.75,IC,0.5611
+36,IC,1734.0,IC,0.7863
+36,IC,1739.5,IC,0.5385
+36,IC,1615.0,IC,0.6379
+36,IC,166.5,Jumper,0.4913
+36,Capacitor Network,120.0,IC,0.4654
+36,Capacitor Network,231.25,IC,0.6926
+36,IC,153.0,IC,0.6313
+36,IC,127.5,IC,0.394
+36,IC,153.0,IC,0.5751
+36,IC,139.5,IC,0.5473
+36,Capacitor Network,120.0,IC,0.382
+36,IC,116.25,IC,0.7228
+36,Inductor,962.0,Inductor,0.5284
+36,Capacitor Network,259.0,IC,0.5704
+36,IC,301.0,IC,0.3552
+36,IC,301.0,IC,0.5731
+36,IC,301.0,Electrolytic Capacitor,0.3673
+36,IC,322.0,IC,0.6078
+36,IC,166.5,IC,0.6548
+36,IC,343.0,IC,0.2928
+36,IC,127.5,IC,0.5879
+36,IC,139.5,IC,0.4092
+36,IC,153.0,IC,0.3086
+36,Capacitor Network,259.0,IC,0.2362
+36,IC,166.5,IC,0.7065
+36,IC,637.0,IC,0.6769
+36,IC,170.5,IC,0.6086
+36,IC,1615.0,IC,0.2502
+36,IC,1666.0,IC,0.7328
+36,IC,1592.5,IC,0.5529
+36,IC,1495.0,IC,0.4678
+36,IC,1543.75,IC,0.9588
+36,IC,154.0,IC,0.3497
+36,IC,673.75,IC,0.6004
+36,IC,126.0,IC,0.4208
+36,IC,153.0,IC,0.6812
+36,IC,139.5,IC,0.4051
+36,IC,139.5,IC,0.6912
+36,IC,187.0,IC,0.6657
+36,IC,153.0,IC,0.5043
+36,IC,710.5,IC,0.4726
+36,IC,322.0,IC,0.6364
+36,IC,301.0,IC,0.4576
+36,IC,301.0,IC,0.4802
+36,IC,713.0,IC,0.9732
+36,IC,322.0,IC,0.3962

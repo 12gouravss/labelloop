@@ -1,0 +1,31 @@
+{
+  "backend": "sam2",
+  "device": "mps",
+  "n_instances": 100,
+  "max_clicks": 10,
+  "seed": 0,
+  "sam2_options": {
+    "multimask_first": true,
+    "mask_feedback": true
+  },
+  "mIoU_by_click": {
+    "1": 0.6097,
+    "2": 0.7958,
+    "3": 0.8372,
+    "4": 0.8543,
+    "5": 0.8735,
+    "6": 0.8776,
+    "7": 0.8859,
+    "8": 0.8881,
+    "9": 0.8914,
+    "10": 0.8947
+  },
+  "NoC@85": {
+    "mean": 3.55,
+    "failure_rate": 0.16
+  },
+  "NoC@90": {
+    "mean": 5.25,
+    "failure_rate": 0.34
+  }
+}

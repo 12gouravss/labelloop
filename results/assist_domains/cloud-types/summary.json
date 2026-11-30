@@ -1,0 +1,336 @@
+{
+  "dataset": {
+    "coco": "data_eval/rf100/cloud-types/instances.json",
+    "split": "all",
+    "images": 60,
+    "objects": 126,
+    "labels": 4
+  },
+  "models": {
+    "embedder": "google/siglip-base-patch16-224",
+    "detector": "google/owlv2-base-patch16-ensemble",
+    "device": "mps",
+    "load_s": 0.0
+  },
+  "suggestion": {
+    "shots_0": {
+      "top1": 0.2619,
+      "top3": 0.7381,
+      "n": 126
+    },
+    "shots_1": {
+      "top1": 0.2698,
+      "top3": 0.7302,
+      "n": 126
+    },
+    "shots_5": {
+      "top1": 0.2937,
+      "top3": 0.7778,
+      "n": 126
+    },
+    "shots_10": {
+      "top1": 0.2937,
+      "top3": 0.8095,
+      "n": 126
+    }
+  },
+  "suggestion_by_size": {
+    "medium_large": {
+      "n": 126,
+      "zero_shot_top1": 0.2619
+    }
+  },
+  "confidence_rule_zero_shot": [
+    {
+      "min_p": 0.4,
+      "min_margin": 0.0,
+      "coverage": 0.8333,
+      "precision": 0.2381
+    },
+    {
+      "min_p": 0.4,
+      "min_margin": 0.15,
+      "coverage": 0.6032,
+      "precision": 0.2895
+    },
+    {
+      "min_p": 0.4,
+      "min_margin": 0.25,
+      "coverage": 0.4286,
+      "precision": 0.3333
+    },
+    {
+      "min_p": 0.5,
+      "min_margin": 0.0,
+      "coverage": 0.5397,
+      "precision": 0.2941
+    },
+    {
+      "min_p": 0.5,
+      "min_margin": 0.15,
+      "coverage": 0.5238,
+      "precision": 0.303
+    },
+    {
+      "min_p": 0.5,
+      "min_margin": 0.25,
+      "coverage": 0.4206,
+      "precision": 0.3208
+    },
+    {
+      "min_p": 0.6,
+      "min_margin": 0.0,
+      "coverage": 0.254,
+      "precision": 0.4062
+    },
+    {
+      "min_p": 0.6,
+      "min_margin": 0.15,
+      "coverage": 0.254,
+      "precision": 0.4062
+    },
+    {
+      "min_p": 0.6,
+      "min_margin": 0.25,
+      "coverage": 0.254,
+      "precision": 0.4062
+    },
+    {
+      "min_p": 0.7,
+      "min_margin": 0.0,
+      "coverage": 0.0952,
+      "precision": 0.5
+    },
+    {
+      "min_p": 0.7,
+      "min_margin": 0.15,
+      "coverage": 0.0952,
+      "precision": 0.5
+    },
+    {
+      "min_p": 0.7,
+      "min_margin": 0.25,
+      "coverage": 0.0952,
+      "precision": 0.5
+    },
+    {
+      "min_p": 0.8,
+      "min_margin": 0.0,
+      "coverage": 0.0159,
+      "precision": 1.0
+    },
+    {
+      "min_p": 0.8,
+      "min_margin": 0.15,
+      "coverage": 0.0159,
+      "precision": 1.0
+    },
+    {
+      "min_p": 0.8,
+      "min_margin": 0.25,
+      "coverage": 0.0159,
+      "precision": 1.0
+    }
+  ],
+  "confidence_rule_1_shot": [
+    {
+      "min_p": 0.4,
+      "min_margin": 0.0,
+      "coverage": 0.6746,
+      "precision": 0.2588
+    },
+    {
+      "min_p": 0.4,
+      "min_margin": 0.15,
+      "coverage": 0.5159,
+      "precision": 0.3385
+    },
+    {
+      "min_p": 0.4,
+      "min_margin": 0.25,
+      "coverage": 0.3016,
+      "precision": 0.3947
+    },
+    {
+      "min_p": 0.5,
+      "min_margin": 0.0,
+      "coverage": 0.2857,
+      "precision": 0.4444
+    },
+    {
+      "min_p": 0.5,
+      "min_margin": 0.15,
+      "coverage": 0.2857,
+      "precision": 0.4444
+    },
+    {
+      "min_p": 0.5,
+      "min_margin": 0.25,
+      "coverage": 0.2698,
+      "precision": 0.4412
+    },
+    {
+      "min_p": 0.6,
+      "min_margin": 0.0,
+      "coverage": 0.0714,
+      "precision": 0.6667
+    },
+    {
+      "min_p": 0.6,
+      "min_margin": 0.15,
+      "coverage": 0.0714,
+      "precision": 0.6667
+    },
+    {
+      "min_p": 0.6,
+      "min_margin": 0.25,
+      "coverage": 0.0714,
+      "precision": 0.6667
+    },
+    {
+      "min_p": 0.7,
+      "min_margin": 0.0,
+      "coverage": 0.0079,
+      "precision": 0.0
+    },
+    {
+      "min_p": 0.7,
+      "min_margin": 0.15,
+      "coverage": 0.0079,
+      "precision": 0.0
+    },
+    {
+      "min_p": 0.7,
+      "min_margin": 0.25,
+      "coverage": 0.0079,
+      "precision": 0.0
+    },
+    {
+      "min_p": 0.8,
+      "min_margin": 0.0,
+      "coverage": 0.0,
+      "precision": null
+    },
+    {
+      "min_p": 0.8,
+      "min_margin": 0.15,
+      "coverage": 0.0,
+      "precision": null
+    },
+    {
+      "min_p": 0.8,
+      "min_margin": 0.25,
+      "coverage": 0.0,
+      "precision": null
+    }
+  ],
+  "open_set": {
+    "label_name": {
+      "auroc": 0.558,
+      "in_set_median": 0.0,
+      "out_of_set_median": 0.0,
+      "threshold_keep_95": {
+        "min_match": 0.0,
+        "out_of_set_caught": 0.0873
+      },
+      "threshold_keep_90": {
+        "min_match": 0.0,
+        "out_of_set_caught": 0.1508
+      }
+    },
+    "own_examples": {
+      "auroc": 0.5222,
+      "in_set_median": 0.9519,
+      "out_of_set_median": 0.9514,
+      "threshold_keep_95": {
+        "min_exemplar_sim": 0.9088,
+        "out_of_set_caught": 0.0714
+      },
+      "threshold_keep_90": {
+        "min_exemplar_sim": 0.9256,
+        "out_of_set_caught": 0.1111
+      }
+    },
+    "combined_rule": {
+      "min_match": 0.0,
+      "min_exemplar_sim": 0.9519,
+      "in_set_wrongly_flagged": 0.0476,
+      "out_of_set_caught": 0.0714
+    },
+    "app_rule": {
+      "min_match": 0.0008,
+      "min_exemplar_sim": 0.78,
+      "in_set_wrongly_flagged": 0.0,
+      "out_of_set_caught": 0.0
+    }
+  },
+  "auto_annotate": {
+    "0.1": {
+      "tp": 0,
+      "fp": 0,
+      "located": 0,
+      "n_gt": 126,
+      "precision": 0.0,
+      "recall": 0.0,
+      "located_recall": 0.0
+    },
+    "0.2": {
+      "tp": 0,
+      "fp": 0,
+      "located": 0,
+      "n_gt": 126,
+      "precision": 0.0,
+      "recall": 0.0,
+      "located_recall": 0.0
+    },
+    "0.35": {
+      "tp": 0,
+      "fp": 0,
+      "located": 0,
+      "n_gt": 126,
+      "precision": 0.0,
+      "recall": 0.0,
+      "located_recall": 0.0
+    }
+  },
+  "missed_check_objectness": {
+    "0.25": {
+      "hidden": 60,
+      "found": 0,
+      "flags": 2,
+      "false_flags": 2,
+      "recall": 0.0,
+      "false_flags_per_image": 0.033
+    }
+  },
+  "missed_check_labels": {
+    "0.1": {
+      "hidden": 60,
+      "found": 0,
+      "flags": 0,
+      "false_flags": 0,
+      "recall": 0.0,
+      "false_flags_per_image": 0.0
+    },
+    "0.15": {
+      "hidden": 60,
+      "found": 0,
+      "flags": 0,
+      "false_flags": 0,
+      "recall": 0.0,
+      "false_flags_per_image": 0.0
+    },
+    "0.2": {
+      "hidden": 60,
+      "found": 0,
+      "flags": 0,
+      "false_flags": 0,
+      "recall": 0.0,
+      "false_flags_per_image": 0.0
+    }
+  },
+  "latency_ms": {
+    "embed_per_object": 16.6,
+    "detect_per_image": 297.1
+  }
+}

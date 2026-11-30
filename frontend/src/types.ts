@@ -56,6 +56,25 @@ export interface SegmentResult {
 export type Tool = 'select' | 'sam' | 'box' | 'polygon'
 export type Mode = 'manual' | 'assisted'
 
+export interface Effort {
+  objects: number
+  images: number
+  minutes: number
+  seconds_per_object: number
+  actions_per_object: number
+}
+
+export interface Insights {
+  images: { total: number; done: number }
+  objects: { total: number; per_label: Record<string, number> }
+  outline_source: { ai_outline: number; auto_annotate: number; drawn_by_hand: number }
+  effort: { manual?: Effort; assisted?: Effort }
+  saving: { time: number | null; actions: number | null } | null
+  label_suggestion: { n: number; correct: number | null; blocks: { objects: string; correct: number }[]; set_by_ai: number; set_by_ai_correct: number }
+  auto_annotate: { runs: number; accepted: number; rejected: number }
+  missed_check: { checks_with_flags: number; flags: number; outlined_from_flag: number }
+}
+
 export interface Suggestion {
   label: string
   p: number

@@ -1,0 +1,36 @@
+{
+  "backend": "sam2",
+  "device": "mps",
+  "n_instances": 100,
+  "split": "dev",
+  "first_prompt": "box",
+  "max_clicks": 10,
+  "seed": 0,
+  "sam2_options": {
+    "multimask_first": false,
+    "mask_feedback": true,
+    "first_select": "score",
+    "model_id": "facebook/sam2.1-hiera-tiny"
+  },
+  "mIoU_by_click": {
+    "1": 0.8245,
+    "2": 0.858,
+    "3": 0.8683,
+    "4": 0.8814,
+    "5": 0.8841,
+    "6": 0.89,
+    "7": 0.8932,
+    "8": 0.8939,
+    "9": 0.8986,
+    "10": 0.8989
+  },
+  "box_jitter": 0.05,
+  "NoC@85": {
+    "mean": 2.88,
+    "failure_rate": 0.12
+  },
+  "NoC@90": {
+    "mean": 4.77,
+    "failure_rate": 0.3
+  }
+}

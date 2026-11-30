@@ -1,0 +1,210 @@
+{
+  "by_mode": {
+    "manual": {
+      "images": 29,
+      "objects": 50,
+      "sec_per_object": 81.39,
+      "sec_per_object_median": 59.59,
+      "actions_per_object": 30.34,
+      "mean_iou_vs_gold": 0.7765,
+      "missed": 4,
+      "extra": 6,
+      "wrong_class": 0
+    },
+    "assisted": {
+      "images": 21,
+      "objects": 37,
+      "sec_per_object": 44.28,
+      "sec_per_object_median": 35.51,
+      "actions_per_object": 4.5,
+      "mean_iou_vs_gold": 0.6493,
+      "missed": 9,
+      "extra": 6,
+      "wrong_class": 0
+    }
+  },
+  "by_block": {
+    "B1": {
+      "images": 14,
+      "objects": 21,
+      "sec_per_object": 112.18,
+      "sec_per_object_median": 80.46,
+      "actions_per_object": 37.36,
+      "mean_iou_vs_gold": 0.7583,
+      "missed": 2,
+      "extra": 2,
+      "wrong_class": 0
+    },
+    "B2": {
+      "images": 9,
+      "objects": 18,
+      "sec_per_object": 61.57,
+      "sec_per_object_median": 47.11,
+      "actions_per_object": 6.44,
+      "mean_iou_vs_gold": 0.759,
+      "missed": 2,
+      "extra": 4,
+      "wrong_class": 0
+    },
+    "B3": {
+      "images": 12,
+      "objects": 19,
+      "sec_per_object": 31.32,
+      "sec_per_object_median": 20.48,
+      "actions_per_object": 3.05,
+      "mean_iou_vs_gold": 0.5453,
+      "missed": 7,
+      "extra": 2,
+      "wrong_class": 0
+    },
+    "B4": {
+      "images": 15,
+      "objects": 29,
+      "sec_per_object": 52.64,
+      "sec_per_object_median": 42.1,
+      "actions_per_object": 23.79,
+      "mean_iou_vs_gold": 0.7897,
+      "missed": 2,
+      "extra": 4,
+      "wrong_class": 0
+    }
+  },
+  "manual_minus_assisted": {
+    "sec_per_object": {
+      "diff": 37.1016,
+      "ci95": [
+        9.4051,
+        68.8241
+      ],
+      "relative": 0.4559
+    },
+    "actions_per_object": {
+      "diff": 25.8351,
+      "ci95": [
+        16.9096,
+        36.5579
+      ],
+      "relative": 0.8515
+    },
+    "mean_iou": {
+      "diff": 0.0615,
+      "ci95": [
+        -0.0662,
+        0.1894
+      ],
+      "relative": 0.078
+    }
+  },
+  "failure_cases": [
+    {
+      "file": "B3-ASSISTED_04_000000473869.jpg",
+      "sec_per_object": 24.3,
+      "mean_iou": 0.2,
+      "missed": 2,
+      "extra": 1,
+      "why": "IoU < 0.8, missed object"
+    },
+    {
+      "file": "B3-ASSISTED_01_000000078823.jpg",
+      "sec_per_object": 12.1,
+      "mean_iou": 0.231,
+      "missed": 3,
+      "extra": 0,
+      "why": "IoU < 0.8, missed object"
+    },
+    {
+      "file": "B2-ASSISTED_09_000000456292.jpg",
+      "sec_per_object": 35.5,
+      "mean_iou": 0.439,
+      "missed": 1,
+      "extra": 0,
+      "why": "IoU < 0.8, missed object"
+    },
+    {
+      "file": "B3-ASSISTED_13_000000181816.jpg",
+      "sec_per_object": 10.2,
+      "mean_iou": 0.467,
+      "missed": 1,
+      "extra": 0,
+      "why": "IoU < 0.8, missed object"
+    },
+    {
+      "file": "B3-ASSISTED_03_000000076416.jpg",
+      "sec_per_object": 21.9,
+      "mean_iou": 0.471,
+      "missed": 1,
+      "extra": 0,
+      "why": "IoU < 0.8, missed object"
+    },
+    {
+      "file": "B2-ASSISTED_12_000000427034.jpg",
+      "sec_per_object": 9.9,
+      "mean_iou": 0.477,
+      "missed": 1,
+      "extra": 0,
+      "why": "IoU < 0.8, missed object"
+    },
+    {
+      "file": "B3-ASSISTED_09_000000341469.jpg",
+      "sec_per_object": 91.8,
+      "mean_iou": 0.619,
+      "missed": 0,
+      "extra": 0,
+      "why": "slower than manual median, IoU < 0.8"
+    },
+    {
+      "file": "B2-ASSISTED_13_000000540928.jpg",
+      "sec_per_object": 120.9,
+      "mean_iou": 0.737,
+      "missed": 0,
+      "extra": 0,
+      "why": "slower than manual median, IoU < 0.8"
+    },
+    {
+      "file": "B2-ASSISTED_08_000000280710.jpg",
+      "sec_per_object": 56.5,
+      "mean_iou": 0.743,
+      "missed": 0,
+      "extra": 1,
+      "why": "IoU < 0.8"
+    },
+    {
+      "file": "B3-ASSISTED_08_000000198641.jpg",
+      "sec_per_object": 74.1,
+      "mean_iou": 0.855,
+      "missed": 0,
+      "extra": 0,
+      "why": "slower than manual median"
+    },
+    {
+      "file": "B2-ASSISTED_07_000000578922.jpg",
+      "sec_per_object": 78.1,
+      "mean_iou": 0.869,
+      "missed": 0,
+      "extra": 3,
+      "why": "slower than manual median"
+    },
+    {
+      "file": "B2-ASSISTED_10_000000542856.jpg",
+      "sec_per_object": 116.7,
+      "mean_iou": 0.944,
+      "missed": 0,
+      "extra": 0,
+      "why": "slower than manual median"
+    }
+  ],
+  "warnings": [
+    "not labelled: B1-MANUAL_11_000000280930.jpg",
+    "not labelled: B3-ASSISTED_10_000000027620.jpg"
+  ],
+  "excluded": [
+    "B2-ASSISTED_01_000000455597.jpg",
+    "B2-ASSISTED_02_000000274687.jpg",
+    "B2-ASSISTED_03_000000462728.jpg",
+    "B2-ASSISTED_04_000000554291.jpg",
+    "B2-ASSISTED_05_000000347930.jpg",
+    "B2-ASSISTED_06_000000050811.jpg",
+    "B3-ASSISTED_12_000000191580.jpg",
+    "B3-ASSISTED_14_000000135670.jpg"
+  ]
+}

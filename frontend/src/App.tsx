@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from './api'
 import Canvas, { colorOf } from './Canvas'
+import Insights from './Insights'
 import LabelEditor from './LabelEditor'
 import { flush, track } from './telemetry'
 import type { Annotation, AnnotationIn, ImageRec, MissedObject, Mode, Project, Proposal, Tool } from './types'
@@ -29,6 +30,7 @@ export default function App() {
   const [missed, setMissed] = useState<MissedObject[]>([])
   const [missedShownFor, setMissedShownFor] = useState<number | null>(null)
   const [checkMissed, setCheckMissed] = useState(true)
+  const [showInsights, setShowInsights] = useState(false)
 
   const image = useMemo(() => images.find((i) => i.id === imageId) ?? null, [images, imageId])
   const fail = (e: unknown) => setInfo(`Error: ${(e as Error).message}`)
@@ -39,7 +41,9 @@ export default function App() {
       .aiHealth()
       .then((h) => {
         const size = h.model_id?.match(/hiera-([a-z-]+)$/)?.[1] // tiny | small | base-plus | large
-        setAi(h.status === 'ok' ? `${h.backend}${size ? ` ${size}` : ''} on ${h.device}` : `unavailable: ${h.error ?? ''}`)
+        const name = h.backend === 'sam2' ? 'SAM 2' : h.backend === 'grabcut' ? 'GrabCut' : h.backend
+        const device = h.device === 'mps' ? 'Apple GPU' : h.device === 'cuda' ? 'GPU' : 'CPU'
+        setAi(h.status === 'ok' ? `${name}${size ? ` ${size}` : ''} · ${device}` : `unavailable: ${h.error ?? ''}`)
       })
       .catch((e: Error) => setAi(`unreachable (${e.message})`))
   }, [])
@@ -263,48 +267,73 @@ export default function App() {
 
   const done = images.filter((i) => i.status === 'done').length
 
+  const totalObjects = images.reduce((sum, i) => sum + i.n_annotations, 0)
+  const aiState = ai.startsWith('unreachable') || ai.startsWith('unavailable') ? 'down' : ai.startsWith('checking') ? 'wait' : 'ok'
+
   return (
     <div className="app">
       <header>
-        <h1>LabelLoop</h1>
+        <div className="brand">
+          <span className="logo">LL</span>
+          <div>
+            <h1>LabelLoop</h1>
+            <span className="tagline">Image annotation</span>
+          </div>
+        </div>
         <div className="seg" role="group" aria-label="Annotation mode">
           <button className={mode === 'assisted' ? 'on' : ''} onClick={() => switchMode('assisted')}>AI-assisted</button>
           <button className={mode === 'manual' ? 'on' : ''} onClick={() => switchMode('manual')}>Manual</button>
         </div>
-        <span className="badge" title="Model service status">AI: {ai}</span>
+        <span className={`status-pill ${aiState}`} title="Model service status">
+          <span className="led" /> Model: {ai}
+        </span>
         <span className="spacer" />
         {project && (
-          <>
-            <label className="chk"><input type="checkbox" checked={onlyDone} onChange={(e) => setOnlyDone(e.target.checked)} /> only “done” images</label>
+          <button className="insights-btn" onClick={() => setShowInsights(true)}>Project insights</button>
+        )}
+        {project && (
+          <div className="export">
+            <label className="chk light"><input type="checkbox" checked={onlyDone} onChange={(e) => setOnlyDone(e.target.checked)} /> Only finished images</label>
+            <span className="export-label">Export</span>
             {(['coco', 'yolo', 'yolo-seg'] as const).map((f) => (
-              <a key={f} className="btn" href={api.exportUrl(project.id, f, onlyDone)} download>Export {f.toUpperCase()}</a>
+              <a key={f} className="btn" href={api.exportUrl(project.id, f, onlyDone)} download>{f.toUpperCase()}</a>
             ))}
-          </>
+          </div>
         )}
       </header>
 
       <aside className="left">
-        <h2>Project</h2>
-        <select value={project?.id ?? ''} onChange={(e) => { const p = projects.find((x) => x.id === Number(e.target.value)); if (p) void openProject(p) }}>
-          <option value="" disabled>Select a project…</option>
-          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <details>
-          <summary>New project</summary>
-          <input placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} />
-          <input placeholder="Labels, comma separated (optional)" value={newClasses} onChange={(e) => setNewClasses(e.target.value)} />
-          <button onClick={createProject}>Create</button>
-        </details>
+        <section className="card">
+          <h2>Project</h2>
+          <select value={project?.id ?? ''} onChange={(e) => { const p = projects.find((x) => x.id === Number(e.target.value)); if (p) void openProject(p) }}>
+            <option value="" disabled>Select a project…</option>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <details>
+            <summary>New project</summary>
+            <input placeholder="Project name" value={newName} onChange={(e) => setNewName(e.target.value)} />
+            <input placeholder="Labels, comma separated" value={newClasses} onChange={(e) => setNewClasses(e.target.value)} />
+            <button className="full" onClick={createProject}>Create project</button>
+          </details>
+          {project && (
+            <div className="stats">
+              <div><b>{images.length}</b><span>images</span></div>
+              <div><b>{done}</b><span>finished</span></div>
+              <div><b>{totalObjects}</b><span>objects</span></div>
+            </div>
+          )}
+        </section>
         {project && (
-          <>
+          <section className="card grow">
+            <h2>Images <small>{done}/{images.length} finished</small></h2>
+            <div className="progress"><span style={{ width: `${images.length ? (100 * done) / images.length : 0}%` }} /></div>
             <label className="btn upload">
-              + Upload images
+              Upload images
               <input type="file" accept="image/*,.tif,.tiff,.dcm,.dicom" multiple hidden onChange={(e) => { void upload(e.target.files); e.target.value = '' }} />
             </label>
-            <h2>Images <small>{done}/{images.length} done</small></h2>
             <ul className="images">
               {images.map((i) => (
-                <li key={i.id} className={i.id === imageId ? 'cur' : ''} onClick={() => setImageId(i.id)} title={i.source_info ?? undefined}>
+                <li key={i.id} className={i.id === imageId ? 'cur' : ''} onClick={() => setImageId(i.id)} title={i.source_info ?? i.filename}>
                   <span className={`dot ${i.status}`} />
                   <span className="fn">{i.filename}</span>
                   {i.has_original && <span className="conv" title={`Converted for display: ${i.source_info}. The original is kept and exported.`}>⇄</span>}
@@ -312,7 +341,7 @@ export default function App() {
                 </li>
               ))}
             </ul>
-          </>
+          </section>
         )}
       </aside>
 
@@ -343,30 +372,38 @@ export default function App() {
             missed={missed}
           />
         ) : (
-          <div className="empty">{project ? 'Upload images to start' : 'Create or select a project'}</div>
+          <div className="empty">
+            <div>
+              <b>{project ? 'No images yet' : 'No project selected'}</b>
+              <span>{project ? 'Upload images in the left column to start.' : 'Create a project or select one in the left column.'}</span>
+            </div>
+          </div>
         )}
-        <div className="status">{info}</div>
+        <div className="status">{info || (image ? image.filename : '')}</div>
       </main>
 
       <aside className="right">
-        <h2>Tools</h2>
-        <div className="tools">
-          {([
-            ['select', 'V', 'Select / edit'],
-            ['sam', 'S', 'AI click'],
-            ['box', 'B', mode === 'assisted' ? 'AI box' : 'Box'],
-            ['polygon', 'P', 'Polygon'],
-          ] as [Tool, string, string][]).map(([t, k, label]) => (
-            <button key={t} className={tool === t ? 'on' : ''} disabled={t === 'sam' && mode === 'manual'} onClick={() => setTool(t)}>
-              {label} <kbd>{k}</kbd>
-            </button>
-          ))}
-        </div>
+        <section className="card">
+          <h2>Tools</h2>
+          <div className="tools">
+            {([
+              ['select', 'V', 'Select'],
+              ['sam', 'S', 'AI click'],
+              ['box', 'B', mode === 'assisted' ? 'AI box' : 'Box'],
+              ['polygon', 'P', 'Polygon'],
+            ] as [Tool, string, string][]).map(([t, k, label]) => (
+              <button key={t} className={tool === t ? 'on' : ''} disabled={t === 'sam' && mode === 'manual'} onClick={() => setTool(t)}>
+                {label} <kbd>{k}</kbd>
+              </button>
+            ))}
+          </div>
+        </section>
         {mode === 'assisted' && project && image && (
-          <div className="auto">
+          <section className="card auto">
+            <h2>AI tools</h2>
             <button className="ai" disabled={autoBusy || !project.classes.length} onClick={() => void autoAnnotate()}
-              title="Finds every object of your labels in this image and outlines it. You review each proposal.">
-              {autoBusy ? 'Searching…' : '✨ Auto-annotate image'}
+              title="Finds objects of your labels in this image and outlines them. You review each one.">
+              {autoBusy ? 'Searching…' : 'Auto-annotate this image'}
             </button>
             <label title="Lower = finds more, including more wrong proposals">
               Sensitivity
@@ -386,8 +423,8 @@ export default function App() {
                         {project.classes.map((c) => <option key={c} value={c}>{c}</option>)}
                       </select>
                       <small>{Math.round(pr.score * 100)}%</small>
-                      <button title="Accept" onClick={(e) => { e.stopPropagation(); void resolveProposal(i, true) }}>✓</button>
-                      <button title="Reject" onClick={(e) => { e.stopPropagation(); void resolveProposal(i, false) }}>✗</button>
+                      <button title="Accept" className="ok" onClick={(e) => { e.stopPropagation(); void resolveProposal(i, true) }}>✓</button>
+                      <button title="Reject" className="no" onClick={(e) => { e.stopPropagation(); void resolveProposal(i, false) }}>✗</button>
                     </li>
                   ))}
                 </ul>
@@ -397,52 +434,61 @@ export default function App() {
                 </div>
               </>
             )}
-          </div>
+          </section>
         )}
-        <h2>Labels</h2>
-        {project && (
-          <LabelEditor
-            project={project}
-            activeClass={activeClass}
-            version={annotations.length + images.reduce((s, i) => s + i.n_annotations, 0)}
-            onPick={(c) => void setClassOfSelected(c)}
-            onProjectChange={(p) => {
-              setProject(p)
-              setProjects((v) => v.map((x) => (x.id === p.id ? p : x)))
-              if (!p.classes.includes(activeClass)) setActiveClass(p.classes[0] ?? '')
-            }}
-            onAnnotationsChanged={() => {
-              if (imageId != null) api.annotations(imageId).then(setAnnotations).catch(fail)
-              void refreshCounts()
-            }}
-            onError={fail}
-          />
-        )}
-        <h2>Annotations <small>{annotations.length}</small></h2>
-        <ul className="anns">
-          {annotations.map((a) => (
-            <li key={a.id} className={a.id === selectedId ? 'cur' : ''} onClick={() => { setTool('select'); setSelectedId(a.id) }}>
-              <span className="sw" style={{ background: colorOf(project?.classes ?? [], a.class_name, project?.class_colors) }} />
-              {a.class_name} <small>{a.source}</small>
-              <button className="x" title="Delete (Del)" onClick={(e) => { e.stopPropagation(); void onDelete(a.id) }}>×</button>
-            </li>
-          ))}
-        </ul>
-        <button className="primary" disabled={!image} onClick={markDoneAndNext}>Mark done &amp; next image</button>
-        {mode === 'assisted' && (
-          <label className="chk">
-            <input type="checkbox" checked={checkMissed} onChange={(e) => setCheckMissed(e.target.checked)} /> check for missed objects first
-          </label>
-        )}
-        <p className="help">
-          <b>AI box (recommended):</b> drag a tight box around one object, then click to add a missed part, right-click/Shift to remove a wrong part. <kbd>Enter</kbd> accept, <kbd>Backspace</kbd> undo click, <kbd>Esc</kbd> discard.
-          <br /><b>AI click:</b> left = include, right/Shift = exclude.
-          <br /><b>Labels:</b> while outlining, the AI suggests a label from your label names and your earlier labels; it is used only when the AI is confident. Click a suggestion or press <kbd>1–9</kbd> to choose yourself.
-          <br /><b>Auto-annotate:</b> finds your labels in the whole image; accept ✓ or reject ✗ each proposal (Select tool: click one to highlight it).
-          <br /><b>View:</b> wheel/pinch = zoom at cursor, <kbd>Space</kbd>+drag or middle-drag = pan, <kbd>0</kbd> = fit, <kbd>+</kbd>/<kbd>−</kbd> zoom.
-          <br /><b>Select:</b> click a shape, drag its vertices to correct it, <kbd>Del</kbd> removes it, <kbd>1–9</kbd> changes its class.
-        </p>
+        <section className="card">
+          <h2>Labels</h2>
+          {project && (
+            <LabelEditor
+              project={project}
+              activeClass={activeClass}
+              version={annotations.length + images.reduce((s, i) => s + i.n_annotations, 0)}
+              onPick={(c) => void setClassOfSelected(c)}
+              onProjectChange={(p) => {
+                setProject(p)
+                setProjects((v) => v.map((x) => (x.id === p.id ? p : x)))
+                if (!p.classes.includes(activeClass)) setActiveClass(p.classes[0] ?? '')
+              }}
+              onAnnotationsChanged={() => {
+                if (imageId != null) api.annotations(imageId).then(setAnnotations).catch(fail)
+                void refreshCounts()
+              }}
+              onError={fail}
+            />
+          )}
+        </section>
+        <section className="card">
+          <h2>Objects in this image <small>{annotations.length}</small></h2>
+          {annotations.length === 0 && <p className="muted">None yet.</p>}
+          <ul className="anns">
+            {annotations.map((a) => (
+              <li key={a.id} className={a.id === selectedId ? 'cur' : ''} onClick={() => { setTool('select'); setSelectedId(a.id) }}>
+                <span className="sw" style={{ background: colorOf(project?.classes ?? [], a.class_name, project?.class_colors) }} />
+                {a.class_name} <small>{a.source}</small>
+                <button className="x" title="Delete (Del)" onClick={(e) => { e.stopPropagation(); void onDelete(a.id) }}>×</button>
+              </li>
+            ))}
+          </ul>
+          <button className="primary" disabled={!image} onClick={markDoneAndNext}>Mark done &amp; next image</button>
+          {mode === 'assisted' && (
+            <label className="chk">
+              <input type="checkbox" checked={checkMissed} onChange={(e) => setCheckMissed(e.target.checked)} /> Check for missed objects first
+            </label>
+          )}
+        </section>
+        <details className="card help">
+          <summary>Help and shortcuts</summary>
+          <p>
+            <b>AI box:</b> drag a tight box around one object. Click to add a missed part, right-click or Shift-click to remove a wrong part. <kbd>Enter</kbd> save, <kbd>Backspace</kbd> undo click, <kbd>Esc</kbd> discard.
+            <br /><b>AI click:</b> left click = include, right click = exclude.
+            <br /><b>Labels:</b> the AI suggests a label while you outline. It sets the label by itself only after it has been reliable on your earlier labels. Click a suggestion or press <kbd>1–9</kbd>.
+            <br /><b>Auto-annotate:</b> finds objects of your labels in the image. Accept ✓ or reject ✗ each one.
+            <br /><b>View:</b> mouse wheel = zoom, <kbd>Space</kbd>+drag = move, <kbd>0</kbd> = fit to screen.
+            <br /><b>Edit:</b> click a shape, drag its points to correct it, <kbd>Del</kbd> deletes it, <kbd>1–9</kbd> changes its label.
+          </p>
+        </details>
       </aside>
+      {showInsights && project && <Insights project={project} onClose={() => setShowInsights(false)} />}
     </div>
   )
 }

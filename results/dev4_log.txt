@@ -1,0 +1,32 @@
+=== tiny_box_raw
+W1122 15:51:33.217000 53083 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/309 [00:00<?, ?it/s]Loading weights: 100%|██████████| 309/309 [00:00<00:00, 9903.26it/s]
+score raw | mIoU@1 0.8304 | mIoU@10 0.895 | NoC@85 {'mean': 3.021, 'failure_rate': 0.1546} | NoC@90 {'mean': 5.268, 'failure_rate': 0.3299}
+   small {'n': 22, 'iou@1': 0.7811, 'iou@10': 0.8654, 'NoC@85': 4.27, 'failure_rate': 0.273}
+   medium {'n': 35, 'iou@1': 0.8247, 'iou@10': 0.8935, 'NoC@85': 2.94, 'failure_rate': 0.143}
+   large {'n': 40, 'iou@1': 0.8626, 'iou@10': 0.9126, 'NoC@85': 2.4, 'failure_rate': 0.1}
+=== tiny_box_largest_piece
+W1122 15:52:01.135000 53094 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/309 [00:00<?, ?it/s]Loading weights: 100%|██████████| 309/309 [00:00<00:00, 17165.64it/s]
+score polygon | mIoU@1 0.805 | mIoU@10 0.8367 | NoC@85 {'mean': 3.351, 'failure_rate': 0.1959} | NoC@90 {'mean': 5.629, 'failure_rate': 0.3814}
+   small {'n': 22, 'iou@1': 0.7551, 'iou@10': 0.7904, 'NoC@85': 4.64, 'failure_rate': 0.318}
+   medium {'n': 35, 'iou@1': 0.7788, 'iou@10': 0.8196, 'NoC@85': 3.49, 'failure_rate': 0.2}
+   large {'n': 40, 'iou@1': 0.8553, 'iou@10': 0.8772, 'NoC@85': 2.52, 'failure_rate': 0.125}
+=== tiny_box_polygons
+W1122 15:52:26.210000 53104 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/309 [00:00<?, ?it/s]Loading weights: 100%|██████████| 309/309 [00:00<00:00, 19475.56it/s]
+score polygons | mIoU@1 0.8367 | mIoU@10 0.8955 | NoC@85 {'mean': 2.948, 'failure_rate': 0.1443} | NoC@90 {'mean': 5.216, 'failure_rate': 0.3196}
+   small {'n': 22, 'iou@1': 0.781, 'iou@10': 0.865, 'NoC@85': 4.27, 'failure_rate': 0.273}
+   medium {'n': 35, 'iou@1': 0.8226, 'iou@10': 0.8945, 'NoC@85': 2.86, 'failure_rate': 0.114}
+   large {'n': 40, 'iou@1': 0.8797, 'iou@10': 0.9132, 'NoC@85': 2.3, 'failure_rate': 0.1}
+=== large_box_polygons
+W1122 15:52:48.065000 53112 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/741 [00:00<?, ?it/s]Loading weights: 100%|██████████| 741/741 [00:00<00:00, 10057.70it/s]
+score polygons | mIoU@1 0.8534 | mIoU@10 0.8936 | NoC@85 {'mean': 2.825, 'failure_rate': 0.1546} | NoC@90 {'mean': 5.0, 'failure_rate': 0.299}
+   small {'n': 22, 'iou@1': 0.7945, 'iou@10': 0.8578, 'NoC@85': 4.32, 'failure_rate': 0.318}
+   medium {'n': 35, 'iou@1': 0.8451, 'iou@10': 0.8905, 'NoC@85': 2.69, 'failure_rate': 0.114}
+   large {'n': 40, 'iou@1': 0.893, 'iou@10': 0.916, 'NoC@85': 2.12, 'failure_rate': 0.1}

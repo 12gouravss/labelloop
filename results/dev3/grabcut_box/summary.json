@@ -1,0 +1,58 @@
+{
+  "backend": "grabcut",
+  "device": "cpu",
+  "n_instances": 97,
+  "split": "dev",
+  "first_prompt": "box",
+  "max_clicks": 10,
+  "gt_rasterizer": "pycocotools",
+  "seed": 0,
+  "mIoU_by_click": {
+    "1": 0.4102,
+    "2": 0.642,
+    "3": 0.7176,
+    "4": 0.7376,
+    "5": 0.7642,
+    "6": 0.7648,
+    "7": 0.7808,
+    "8": 0.7858,
+    "9": 0.7825,
+    "10": 0.7928
+  },
+  "box_jitter": 0.05,
+  "latency_ms": {
+    "encode_image_mean": 0.6,
+    "per_interaction_mean": 164.5
+  },
+  "by_size": {
+    "small": {
+      "n": 22,
+      "iou@1": 0.1327,
+      "iou@10": 0.6128,
+      "NoC@85": 9.68,
+      "failure_rate": 0.955
+    },
+    "medium": {
+      "n": 35,
+      "iou@1": 0.2468,
+      "iou@10": 0.8176,
+      "NoC@85": 6.57,
+      "failure_rate": 0.429
+    },
+    "large": {
+      "n": 40,
+      "iou@1": 0.7059,
+      "iou@10": 0.8702,
+      "NoC@85": 5.08,
+      "failure_rate": 0.275
+    }
+  },
+  "NoC@85": {
+    "mean": 6.66,
+    "failure_rate": 0.4845
+  },
+  "NoC@90": {
+    "mean": 8.423,
+    "failure_rate": 0.7423
+  }
+}

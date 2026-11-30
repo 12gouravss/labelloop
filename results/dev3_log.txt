@@ -1,0 +1,37 @@
+=== grabcut_box
+gt pycocotools | n 97 | mIoU@1 0.4102 | mIoU@10 0.7928 | NoC@85 {'mean': 6.66, 'failure_rate': 0.4845} | NoC@90 {'mean': 8.423, 'failure_rate': 0.7423} | latency {'encode_image_mean': 0.6, 'per_interaction_mean': 164.5}
+   small {'n': 22, 'iou@1': 0.1327, 'iou@10': 0.6128, 'NoC@85': 9.68, 'failure_rate': 0.955}
+   medium {'n': 35, 'iou@1': 0.2468, 'iou@10': 0.8176, 'NoC@85': 6.57, 'failure_rate': 0.429}
+   large {'n': 40, 'iou@1': 0.7059, 'iou@10': 0.8702, 'NoC@85': 5.08, 'failure_rate': 0.275}
+=== tiny_click
+W1121 02:07:12.068000 47945 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/309 [00:00<?, ?it/s]Loading weights: 100%|██████████| 309/309 [00:00<00:00, 11017.94it/s]
+gt pycocotools | n 97 | mIoU@1 0.636 | mIoU@10 0.8916 | NoC@85 {'mean': 3.577, 'failure_rate': 0.1546} | NoC@90 {'mean': 5.773, 'failure_rate': 0.3814} | latency {'encode_image_mean': 116.0, 'per_interaction_mean': 8.3}
+   small {'n': 22, 'iou@1': 0.4912, 'iou@10': 0.8554, 'NoC@85': 5.41, 'failure_rate': 0.318}
+   medium {'n': 35, 'iou@1': 0.6019, 'iou@10': 0.895, 'NoC@85': 3.54, 'failure_rate': 0.114}
+   large {'n': 40, 'iou@1': 0.7455, 'iou@10': 0.9085, 'NoC@85': 2.6, 'failure_rate': 0.1}
+=== tiny_box
+W1121 02:07:35.390000 47964 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/309 [00:00<?, ?it/s]Loading weights: 100%|██████████| 309/309 [00:00<00:00, 10834.10it/s]
+gt pycocotools | n 97 | mIoU@1 0.8304 | mIoU@10 0.895 | NoC@85 {'mean': 3.021, 'failure_rate': 0.1546} | NoC@90 {'mean': 5.268, 'failure_rate': 0.3299} | latency {'encode_image_mean': 115.4, 'per_interaction_mean': 8.1}
+   small {'n': 22, 'iou@1': 0.7811, 'iou@10': 0.8654, 'NoC@85': 4.27, 'failure_rate': 0.273}
+   medium {'n': 35, 'iou@1': 0.8247, 'iou@10': 0.8935, 'NoC@85': 2.94, 'failure_rate': 0.143}
+   large {'n': 40, 'iou@1': 0.8626, 'iou@10': 0.9126, 'NoC@85': 2.4, 'failure_rate': 0.1}
+=== large_click
+W1121 02:07:56.907000 47968 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/741 [00:00<?, ?it/s]Loading weights: 100%|██████████| 741/741 [00:00<00:00, 11423.37it/s]
+gt pycocotools | n 97 | mIoU@1 0.6887 | mIoU@10 0.8909 | NoC@85 {'mean': 3.196, 'failure_rate': 0.134} | NoC@90 {'mean': 5.144, 'failure_rate': 0.3196} | latency {'encode_image_mean': 519.0, 'per_interaction_mean': 8.3}
+   small {'n': 22, 'iou@1': 0.5108, 'iou@10': 0.8518, 'NoC@85': 4.91, 'failure_rate': 0.273}
+   medium {'n': 35, 'iou@1': 0.6582, 'iou@10': 0.8875, 'NoC@85': 3.11, 'failure_rate': 0.114}
+   large {'n': 40, 'iou@1': 0.8133, 'iou@10': 0.9154, 'NoC@85': 2.33, 'failure_rate': 0.075}
+=== large_box
+W1121 02:08:45.972000 47977 site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] You are using a model of type `sam2_video` to instantiate a model of type `sam2`. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+Loading weights:   0%|          | 0/741 [00:00<?, ?it/s]Loading weights: 100%|██████████| 741/741 [00:00<00:00, 11161.67it/s]
+gt pycocotools | n 97 | mIoU@1 0.8453 | mIoU@10 0.8933 | NoC@85 {'mean': 2.773, 'failure_rate': 0.1443} | NoC@90 {'mean': 4.969, 'failure_rate': 0.299} | latency {'encode_image_mean': 523.1, 'per_interaction_mean': 8.1}
+   small {'n': 22, 'iou@1': 0.7941, 'iou@10': 0.8571, 'NoC@85': 4.32, 'failure_rate': 0.318}
+   medium {'n': 35, 'iou@1': 0.8373, 'iou@10': 0.893, 'NoC@85': 2.57, 'failure_rate': 0.114}
+   large {'n': 40, 'iou@1': 0.8804, 'iou@10': 0.9134, 'NoC@85': 2.1, 'failure_rate': 0.075}
