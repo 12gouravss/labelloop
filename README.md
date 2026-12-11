@@ -4,24 +4,14 @@ An AI-assisted image annotation tool for **any image domain**. Users create proj
 images of any type (photos, 16-bit microscopy, multi-band satellite rasters, DICOM scans), outline objects with the help
 of pretrained models, and export the annotations **with the images** in COCO or YOLO format.
 
-Built from scratch for the *AI Vision* course project at SRH University Heidelberg: no existing annotation tool was
-forked or wrapped. Full report: [`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx).
+Built from scratch as a personal project — no existing annotation tool was forked or wrapped. Full write-up:
+[`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx).
 
-## Submission
+![LabelLoop interface](report/fig_ui.png)
 
-| Item | Where |
-|---|---|
-| Report | [`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx) (PDF uploaded on Moodle) |
-| Source code | https://github.com/12gouravss/labelloop |
-| Run with one command | `docker compose up --build`, then open http://localhost:8080 ([Quick start](#quick-start)) |
-| Evaluation scripts | [`eval/`](eval/), results in [`results/`](results/) ([Reproducing the results](#reproducing-the-results)) |
-| Exported annotations with images (COCO) | [`dataset_stomata/`](dataset_stomata/) – [`STOMATA-coco.zip`](dataset_stomata/STOMATA-coco.zip) |
-| Demo video | uploaded on Moodle |
-| Experiment log and design decisions | [`docs/EXPERIMENT_LOG.md`](docs/EXPERIMENT_LOG.md), [`docs/DECISIONS.md`](docs/DECISIONS.md) |
+## What it does
 
-## Requirements and where they are met
-
-| Requirement | How LabelLoop meets it | Evidence |
+| Capability | How LabelLoop does it | Evidence |
 |---|---|---|
 | Users upload images and label them | Upload (JPEG, PNG, WebP, TIFF incl. 16-bit and multi-band, DICOM), polygon / box / AI tools, zoom and pan, edit and delete | `frontend/`, `backend/app/services/ingest.py` |
 | At least one model actively helps, integrated in the app | SAM 2.1 outlines from a box or clicks; SigLIP suggests labels; OWLv2 auto-annotates and checks for missed objects | Report section 3 |
@@ -88,6 +78,8 @@ MODEL_SERVICE_URL=http://host.docker.internal:8001 docker compose up -d --build 
 Manual mode (polygon and box tools without AI) is the baseline used in the user study.
 
 ## Architecture
+
+![Architecture](report/fig_architecture.png)
 
 ```
  browser: React + TypeScript + react-konva          (canvas, tools, label editor, telemetry)
