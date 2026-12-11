@@ -7,9 +7,7 @@ of pretrained models, and export the annotations **with the images** in COCO or 
 Built from scratch as a personal project — no existing annotation tool was forked or wrapped. Full write-up:
 [`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx).
 
-[![LabelLoop demo](assets/demo.gif)](assets/demo.mp4)
-
-▶ **[Watch the full demo video](assets/demo.mp4)** (31s walkthrough) — or click the preview above.
+![LabelLoop demo](assets/demo.gif)
 
 ## What it does
 
