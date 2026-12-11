@@ -9,6 +9,8 @@ Built from scratch as a personal project — no existing annotation tool was for
 
 ![LabelLoop demo](assets/demo.gif)
 
+▶ **[Watch the full demo video](assets/demo.mp4)** (31s walkthrough)
+
 ## What it does
 
 | Capability | How LabelLoop does it | Evidence |
