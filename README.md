@@ -2,11 +2,11 @@
 
 [![Tests](https://github.com/12gouravss/labelloop/actions/workflows/tests.yml/badge.svg)](https://github.com/12gouravss/labelloop/actions/workflows/tests.yml)
 
-An AI-assisted image annotation tool for **any image domain**. Users create projects with **their own labels**, upload
-images of any type (photos, 16-bit microscopy, multi-band satellite rasters, DICOM scans), outline objects with the help
-of pretrained models, and export the annotations **with the images** in COCO or YOLO format.
+Labelling images by hand takes a lot of time, so I built a tool that helps with it. You create a project with **your own
+labels**, upload your images (photos, 16-bit microscopy, multi-band satellite rasters or DICOM scans) and outline the
+objects with the help of pretrained models. Then you export the annotations **with the images** in COCO or YOLO format.
 
-Built from scratch as a personal project — no existing annotation tool was forked or wrapped. Full write-up:
+This is a personal project, built from scratch. I did not fork or wrap an existing annotation tool. The full report is here:
 [`report/LabelLoop_Report.docx`](report/LabelLoop_Report.docx).
 
 ![LabelLoop demo](assets/demo.gif)
