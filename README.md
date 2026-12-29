@@ -1,5 +1,7 @@
 # LabelLoop
 
+[![Tests](https://github.com/12gouravss/labelloop/actions/workflows/tests.yml/badge.svg)](https://github.com/12gouravss/labelloop/actions/workflows/tests.yml)
+
 An AI-assisted image annotation tool for **any image domain**. Users create projects with **their own labels**, upload
 images of any type (photos, 16-bit microscopy, multi-band satellite rasters, DICOM scans), outline objects with the help
 of pretrained models, and export the annotations **with the images** in COCO or YOLO format.
